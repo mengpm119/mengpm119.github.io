@@ -1,0 +1,65 @@
+*, *::before, *::after { box-sizing: border-box; }
+html, body, main, section, figure { margin: 0; padding: 0; border: 0; }
+html { background: #f5f6ff; }
+body { width: 100%; }
+.portfolio-container {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  line-height: 0;
+  position: relative;
+}
+@media (min-width: 768px) {
+  .portfolio-container {
+    width: min(100%, calc(72.2222222222vw + 213.3333333333px));
+    left: calc((100vw - 100%) / 2);
+  }
+}
+@media (min-width: 1200px) {
+  .portfolio-container { width: min(1440px, calc(50vw + 480px)); }
+}
+.artboard {
+  display: block;
+  position: relative;
+  width: 100%;
+  aspect-ratio: var(--frame-width) / var(--frame-height);
+  overflow: hidden;
+  isolation: isolate;
+}
+.artboard-image {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.media-slot { position: absolute; overflow: hidden; line-height: 0; }
+.media-slot video, .media-poster {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+[id="18-1-enterprise-dashboard"] .media-slot { background: #101724; }
+[id="18-1-enterprise-dashboard"] .media-poster { object-fit: contain; }
+.media-poster { pointer-events: none; }
+.media-slot video { opacity: 0; }
+.media-slot[data-ready="true"] video { opacity: 1; }
+/* Retain the static poster beneath decoded video frames, including while paused. */
+
+.artboard-link {
+  position: absolute;
+  z-index: 2;
+  display: block;
+  cursor: pointer;
+  border-radius: 3px;
+}
+.artboard-link:focus-visible {
+  outline: 2px solid #0052d9;
+  outline-offset: 3px;
+}
+
+/* Each tile stays in the original artboard coordinate system. */
+.artboard-image--tile { bottom: auto; }

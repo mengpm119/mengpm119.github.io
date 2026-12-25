@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1608" height="1200" viewBox="0 0 1608 1200">
+<defs>
+<radialGradient id="light" cx="50%" cy="105%" r="85%"><stop stop-color="#6f3829"/><stop offset=".45" stop-color="#231919"/><stop offset="1" stop-color="#0d0c10"/></radialGradient>
+<linearGradient id="rim"><stop stop-color="#b1795700"/><stop offset=".5" stop-color="#b1795766"/><stop offset="1" stop-color="#b1795700"/></linearGradient>
+</defs>
+<path fill="url(#light)" d="M0 0h1608v1200H0z"/>
+<path d="M-140 1180Q804 665 1748 1180" fill="none" stroke="url(#rim)" stroke-width="2"/>
+<path d="M-140 1210Q804 695 1748 1210" fill="none" stroke="#c4926610" stroke-width="1"/>
+</svg>

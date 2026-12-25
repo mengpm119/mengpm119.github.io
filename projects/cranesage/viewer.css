@@ -1,0 +1,92 @@
+body { margin: 0; background: #000; }
+main { margin-inline: auto; max-width: 1920px; }
+@media (min-width: 768px) {
+  main { width: 75%; }
+}
+
+.artboard { position: relative; aspect-ratio: 1920 / var(--height); overflow: hidden; }
+.artboard + .artboard { margin-top: 16px; }
+.artboard > img, video { display: block; width: 100%; height: 100%; }
+.artboard > img { object-fit: cover; object-position: top; }
+.brand-film video { object-fit: contain; }
+
+/* Positions are measured in each 1920-wide Figma frame. */
+.recording, .hotspot, .artboard > .scene-comparison {
+  position: absolute;
+  left: calc(var(--x) / 1920 * 100%);
+  top: calc(var(--y) / var(--height) * 100%);
+  width: calc(var(--w) / 1920 * 100%);
+  height: calc(var(--h) / var(--height) * 100%);
+}
+.driver { --x: 520.5; --y: 340.8828125; --w: 1234.05884; --h: 778; }
+.dashboard { --x: 365; --y: 347; --w: 1166; --h: 655.875; }
+.shipyard { --x: 186; --y: 3962; --w: 1548; --h: 794.15625; }
+.flythrough { --x: 186; --y: 5021.17; --w: 1548; --h: 870.75; }
+/* Keep the original board at its native ratio and position the new Figma section below it. */
+#board-10 { background: #020a1b; }
+#board-10 > img:first-child { height: auto; }
+#board-10 > .scene-comparison { --x: 186; --y: 7391.121; --w: 1548; --h: 2105.03; }
+.wanbang, .crane-agents { --x: 186; --w: 1548; --h: 840.915; }
+.wanbang { --y: 7726.32; }
+.crane-agents { --y: 8655.236; }
+.screen {
+  position: absolute;
+  inset: 0;
+  container-type: inline-size;
+  opacity: 0;
+}
+.recording.ready .screen { opacity: 1; }
+
+/* 05: the display mask stays flat. Only the 16:9 recording rotates in 3D. */
+.driver:not(:fullscreen) .screen {
+  background: #030509;
+  -webkit-mask: url("assets/screen-mask.svg") center / 100% 100% no-repeat;
+  mask: url("assets/screen-mask.svg") center / 100% 100% no-repeat;
+}
+.driver:not(:fullscreen) .projection {
+  position: absolute;
+  left: calc(-8.5 / var(--w) * 100%);
+  top: calc(-11.5 / var(--h) * 100%);
+  width: calc(1280 / var(--w) * 100%);
+  height: calc(800 / var(--h) * 100%);
+  perspective: calc(6164.86 * 100cqw / var(--w));
+}
+.driver:not(:fullscreen) video {
+  position: absolute;
+  left: calc(-0.41885 / 1280 * 100%);
+  top: calc(35.524 / 800 * 100%);
+  width: calc(1228.008 / 1280 * 100%);
+  height: calc(690.754 / 800 * 100%);
+  transform: rotateX(16.176deg) rotateY(-19.743deg) rotateZ(6.975deg);
+}
+.driver:not(:fullscreen) .video-controls { inset: auto 6% 3% 1%; }
+
+/* 08: continue the three light overlays from the board across the live screen. */
+.dashboard:not(:fullscreen) {
+  border-radius: calc(16 / var(--w) * 100%) / calc(16 / var(--h) * 100%);
+  overflow: hidden;
+}
+.dashboard:not(:fullscreen) .screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  --unit: calc(100cqw / var(--w));
+  background:
+    url("assets/glow-lower.svg") calc(-764 * var(--unit)) calc(24 * var(--unit)) / calc(2719 * var(--unit)) auto no-repeat,
+    url("assets/glow-left.svg") calc(-853 * var(--unit)) calc(-972 * var(--unit)) / calc(1223 * var(--unit)) auto no-repeat,
+    url("assets/glow-right.svg") calc(699 * var(--unit)) calc(-1006 * var(--unit)) / calc(1501 * var(--unit)) auto no-repeat;
+}
+
+.demo-link { --x: 167; --y: 703; --w: 118; --h: 30; }
+.dashboard-link { --x: 717.5; --y: 3295; --w: 192; --h: 34; }
+.driver-link { --x: 1034.5; --y: 3295; --w: 168; --h: 34; }
+.hotspot::after {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+}
+.hotspot:hover, :focus-visible { outline: 2px solid #6fe2ff; outline-offset: 4px; }

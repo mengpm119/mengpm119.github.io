@@ -1,0 +1,37 @@
+/* Shared project surround, matching the approved supply-chain background. */
+:is(body.project-page-background, .modal-backdrop:has(> .case-modal)) {
+  isolation: isolate;
+  background: #000;
+}
+body.project-page-background { position: relative; }
+body.project-page-background--blue-stage {
+  --project-background-image: url("/projects/assets/blue-stage-background-20261104.jpg.webp");
+}
+body.project-page-background--broadsense {
+  --project-background-image: url("/projects/assets/broadsense-light-blue-background-20261104.png.webp");
+}
+:is(body.project-page-background, .modal-backdrop:has(> .case-modal))::before {
+  content: ""; position: fixed; z-index: -2; inset: 0;
+  background: var(--project-background-image, url("/projects/supply-chain/assets/images/closing-background-20261029.png.webp")) 50% 68% / cover no-repeat;
+  mask-image: linear-gradient(to bottom, transparent, #000 20%, #000 72%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 20%, #000 72%, transparent 100%);
+  pointer-events: none;
+}
+:is(body.project-page-background, .modal-backdrop:has(> .case-modal))::after {
+  content: ""; position: absolute; z-index: -1; inset: auto 0 0;
+  height: clamp(240px, 35vw, 640px);
+  background: linear-gradient(to bottom, transparent, rgba(0,0,0,.35) 30%, rgba(0,0,0,.85) 65%, #000 90%);
+  pointer-events: none;
+}
+
+/* Let the Broadsense image reach the viewport edges and the end of the page. */
+body.project-page-background.project-page-background--broadsense {
+  background-color: #e0e9f8;
+}
+body.project-page-background.project-page-background--broadsense::before {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+body.project-page-background.project-page-background--broadsense::after {
+  content: none;
+}

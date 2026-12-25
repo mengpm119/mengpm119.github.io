@@ -1,0 +1,125 @@
+/* The interactive strip is shorter than its gradient. Only the strip reveals it. */
+.video-controls {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 10;
+  container-type: inline-size;
+  color: #fff;
+  font: 14px/1.2 system-ui, sans-serif;
+  text-align: left;
+  opacity: 0;
+  pointer-events: auto;
+  transition: opacity .12s linear;
+  color-scheme: dark;
+}
+.video-controls::before {
+  content: "";
+  position: absolute;
+  inset: -55% 0 0;
+  background: linear-gradient(transparent, rgb(0 0 0 / .54) 53%, rgb(0 0 0 / .94));
+  pointer-events: none;
+  z-index: -1;
+}
+.video-controls.is-open { opacity: 1; }
+.video-controls:not(.is-open) > * { pointer-events: none; }
+.video-controls *, .video-controls *::before { box-sizing: border-box; }
+.video-controls .vc-row {
+  display: flex;
+  align-items: center;
+  padding-inline: 4px;
+  height: 40px;
+}
+.video-controls :is(button, .vc-speed) {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: inherit;
+  background: none;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.video-controls [hidden] { display: none; }
+.video-controls :is(button, .vc-speed):hover { background: #ffffff20; }
+.video-controls :is(button, input):focus-visible,
+.video-controls .vc-speed:has(:focus-visible) { outline: 2px solid white; outline-offset: -2px; }
+.video-controls svg { width: 20px; height: 20px; fill: currentColor; pointer-events: none; }
+.video-controls .vc-time {
+  color: inherit;
+  font: 14px/1.2 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  margin-inline: 4px auto;
+}
+.video-controls .vc-speed select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.video-controls .vc-seek {
+  display: block;
+  appearance: none;
+  -webkit-appearance: none;
+  width: calc(100% - 32px);
+  height: 22px;
+  padding: 0;
+  margin: -5px 16px 10px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  --track: linear-gradient(to right, white var(--played, 0%), #ffffffa8 var(--played, 0%));
+}
+.video-controls .vc-seek::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: var(--track); }
+.video-controls .vc-seek::-moz-range-track { height: 4px; border-radius: 4px; background: var(--track); }
+.video-controls .vc-seek::-webkit-slider-thumb {
+  appearance: none; height: 12px; width: 12px; margin-top: -4px; border-radius: 50%; background: white; opacity: 0;
+}
+.video-controls .vc-seek::-moz-range-thumb { height: 12px; width: 12px; border: 0; border-radius: 50%; background: white; opacity: 0; }
+.video-controls .vc-seek:is(:hover,:focus-visible)::-webkit-slider-thumb { opacity: 1; }
+.video-controls .vc-seek:is(:hover,:focus-visible)::-moz-range-thumb { opacity: 1; }
+@container (min-width: 800px) {
+  .video-controls .vc-row { padding-inline: 0; }
+  .video-controls :is(button, .vc-speed) { width: 48px; }
+  .video-controls .vc-time { margin-left: 0; }
+}
+@container (max-width: 370px) {
+  .video-controls .vc-row { height: 32px; }
+  .video-controls :is(button, .vc-speed) { width: 32px; height: 32px; }
+  .video-controls .vc-time { font-size: 12px; }
+  .video-controls .vc-seek { margin: -3px 10px 2px; width: calc(100% - 20px); height: 18px; }
+}
+@container (max-width: 240px) {
+  .video-controls .vc-time { display: none; }
+  .video-controls .vc-row { justify-content: space-between; }
+  .video-controls :is(button, .vc-speed) { width: min(23cqw, 32px); }
+  .video-controls svg { width: min(18cqw, 18px); height: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .video-controls { transition: none; }
+}
+.vc-host:fullscreen {
+  position: fixed !important;
+  inset: 0 !important;
+  transform: none !important;
+  margin: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 0 !important;
+  background: black !important;
+}
+.vc-host:fullscreen video {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  transform: none !important;
+}

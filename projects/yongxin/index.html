@@ -7,18 +7,735 @@
   <meta name="description" content="永信和瑞内部管理系统｜PC 端作品集。Figma 原始画板连续展示。">
   <title>永信和瑞内部管理系统｜PC 端作品集</title>
   <link rel="icon" href="data:,">
-  <link rel="preload" as="image" href="assets/images/2026-11-05/cover-38700-57150.png.webp" fetchpriority="high">
-  <link rel="stylesheet" href="css/portfolio.css?v=manual-playback">
-  <link rel="stylesheet" href="css/viewer-layout.css">
-  <link rel="stylesheet" href="../video-controls.css">
-  <script defer src="../video-controls.js"></script>
-  <script defer src="sections/section-data.js?v=modular-srgb"></script>
-  <script defer src="sections/scroll-assets.js?v=20261106"></script>
-  <script defer src="js/portfolio.js?v=manual-playback"></script>
-<link rel="stylesheet" href="/projects/project-background.css?v=20261104">
+  
+  <style>*, *::before, *::after { box-sizing: border-box; }
+html, body, main, section, figure { margin: 0; padding: 0; border: 0; }
+html { background: #f5f6ff; }
+body { width: 100%; }
+.portfolio-container {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  line-height: 0;
+  position: relative;
+}
+@media (min-width: 768px) {
+  .portfolio-container {
+    width: min(100%, calc(72.2222222222vw + 213.3333333333px));
+    left: calc((100vw - 100%) / 2);
+  }
+}
+@media (min-width: 1200px) {
+  .portfolio-container { width: min(1440px, calc(50vw + 480px)); }
+}
+.artboard {
+  display: block;
+  position: relative;
+  width: 100%;
+  aspect-ratio: var(--frame-width) / var(--frame-height);
+  overflow: hidden;
+  isolation: isolate;
+}
+.artboard-image {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.media-slot { position: absolute; overflow: hidden; line-height: 0; }
+.media-slot video, .media-poster {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+[id="18-1-enterprise-dashboard"] .media-slot { background: #101724; }
+[id="18-1-enterprise-dashboard"] .media-poster { object-fit: contain; }
+.media-poster { pointer-events: none; }
+.media-slot video { opacity: 0; }
+.media-slot[data-ready="true"] video { opacity: 1; }
+/* Retain the static poster beneath decoded video frames, including while paused. */
+
+.artboard-link {
+  position: absolute;
+  z-index: 2;
+  display: block;
+  cursor: pointer;
+  border-radius: 3px;
+}
+.artboard-link:focus-visible {
+  outline: 2px solid #0052d9;
+  outline-offset: 3px;
+}
+
+/* Each tile stays in the original artboard coordinate system. */
+.artboard-image--tile { bottom: auto; }
+</style>
+  <style>/* Match museum artboard widths, centered gutters and inter-board spacing. */
+.portfolio-container {
+  display: grid;
+  gap: 16px;
+  width: calc(100vw - 16px);
+  max-width: none;
+  left: auto;
+  margin-inline: auto;
+}
+@media (min-width: 640px) {
+  .portfolio-container { width: min(608px, calc(100vw - 48px)); gap: 20px; }
+}
+@media (min-width: 768px) {
+  .portfolio-container { width: min(736px, calc(100vw - 64px)); }
+}
+@media (min-width: 1280px) {
+  .portfolio-container { width: min(1120px, calc(100vw - 96px)); gap: 28px; }
+}
+@media (min-width: 1536px) {
+  .portfolio-container { width: min(1360px, calc(100vw - 128px)); }
+}
+
+</style>
+  <style>/* The interactive strip is shorter than its gradient. Only the strip reveals it. */
+.video-controls {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 10;
+  container-type: inline-size;
+  color: #fff;
+  font: 14px/1.2 system-ui, sans-serif;
+  text-align: left;
+  opacity: 0;
+  pointer-events: auto;
+  transition: opacity .12s linear;
+  color-scheme: dark;
+}
+.video-controls::before {
+  content: "";
+  position: absolute;
+  inset: -55% 0 0;
+  background: linear-gradient(transparent, rgb(0 0 0 / .54) 53%, rgb(0 0 0 / .94));
+  pointer-events: none;
+  z-index: -1;
+}
+.video-controls.is-open { opacity: 1; }
+.video-controls:not(.is-open) > * { pointer-events: none; }
+.video-controls *, .video-controls *::before { box-sizing: border-box; }
+.video-controls .vc-row {
+  display: flex;
+  align-items: center;
+  padding-inline: 4px;
+  height: 40px;
+}
+.video-controls :is(button, .vc-speed) {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: inherit;
+  background: none;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.video-controls [hidden] { display: none; }
+.video-controls :is(button, .vc-speed):hover { background: #ffffff20; }
+.video-controls :is(button, input):focus-visible,
+.video-controls .vc-speed:has(:focus-visible) { outline: 2px solid white; outline-offset: -2px; }
+.video-controls svg { width: 20px; height: 20px; fill: currentColor; pointer-events: none; }
+.video-controls .vc-time {
+  color: inherit;
+  font: 14px/1.2 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  margin-inline: 4px auto;
+}
+.video-controls .vc-speed select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.video-controls .vc-seek {
+  display: block;
+  appearance: none;
+  -webkit-appearance: none;
+  width: calc(100% - 32px);
+  height: 22px;
+  padding: 0;
+  margin: -5px 16px 10px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  --track: linear-gradient(to right, white var(--played, 0%), #ffffffa8 var(--played, 0%));
+}
+.video-controls .vc-seek::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: var(--track); }
+.video-controls .vc-seek::-moz-range-track { height: 4px; border-radius: 4px; background: var(--track); }
+.video-controls .vc-seek::-webkit-slider-thumb {
+  appearance: none; height: 12px; width: 12px; margin-top: -4px; border-radius: 50%; background: white; opacity: 0;
+}
+.video-controls .vc-seek::-moz-range-thumb { height: 12px; width: 12px; border: 0; border-radius: 50%; background: white; opacity: 0; }
+.video-controls .vc-seek:is(:hover,:focus-visible)::-webkit-slider-thumb { opacity: 1; }
+.video-controls .vc-seek:is(:hover,:focus-visible)::-moz-range-thumb { opacity: 1; }
+@container (min-width: 800px) {
+  .video-controls .vc-row { padding-inline: 0; }
+  .video-controls :is(button, .vc-speed) { width: 48px; }
+  .video-controls .vc-time { margin-left: 0; }
+}
+@container (max-width: 370px) {
+  .video-controls .vc-row { height: 32px; }
+  .video-controls :is(button, .vc-speed) { width: 32px; height: 32px; }
+  .video-controls .vc-time { font-size: 12px; }
+  .video-controls .vc-seek { margin: -3px 10px 2px; width: calc(100% - 20px); height: 18px; }
+}
+@container (max-width: 240px) {
+  .video-controls .vc-time { display: none; }
+  .video-controls .vc-row { justify-content: space-between; }
+  .video-controls :is(button, .vc-speed) { width: min(23cqw, 32px); }
+  .video-controls svg { width: min(18cqw, 18px); height: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .video-controls { transition: none; }
+}
+.vc-host:fullscreen {
+  position: fixed !important;
+  inset: 0 !important;
+  transform: none !important;
+  margin: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 0 !important;
+  background: black !important;
+}
+.vc-host:fullscreen video {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  transform: none !important;
+}
+</style>
+  
+  
+  
+  
+<style>/* Shared project surround, matching the approved supply-chain background. */
+:is(body.project-page-background, .modal-backdrop:has(> .case-modal)) {
+  isolation: isolate;
+  background: #000;
+}
+body.project-page-background { position: relative; }
+body.project-page-background--blue-stage {
+  --project-background-image: url("/projects/assets/blue-stage-background-20261104.jpg.webp");
+}
+body.project-page-background--broadsense {
+  --project-background-image: url("/projects/assets/broadsense-light-blue-background-20261104.png.webp");
+}
+:is(body.project-page-background, .modal-backdrop:has(> .case-modal))::before {
+  content: ""; position: fixed; z-index: -2; inset: 0;
+  background: var(--project-background-image, url("/projects/supply-chain/assets/images/closing-background-20261029.png.webp")) 50% 68% / cover no-repeat;
+  mask-image: linear-gradient(to bottom, transparent, #000 20%, #000 72%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 20%, #000 72%, transparent 100%);
+  pointer-events: none;
+}
+:is(body.project-page-background, .modal-backdrop:has(> .case-modal))::after {
+  content: ""; position: absolute; z-index: -1; inset: auto 0 0;
+  height: clamp(240px, 35vw, 640px);
+  background: linear-gradient(to bottom, transparent, rgba(0,0,0,.35) 30%, rgba(0,0,0,.85) 65%, #000 90%);
+  pointer-events: none;
+}
+
+/* Let the Broadsense image reach the viewport edges and the end of the page. */
+body.project-page-background.project-page-background--broadsense {
+  background-color: #e0e9f8;
+}
+body.project-page-background.project-page-background--broadsense::before {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+body.project-page-background.project-page-background--broadsense::after {
+  content: none;
+}
+</style>
 </head>
 <body class="project-page-background project-page-background--blue-stage">
   <main id="portfolio" class="portfolio-container" aria-label="永信和瑞内部管理系统作品集"></main>
   <noscript>请启用 JavaScript 以按画板清单展示作品集。</noscript>
-</body>
+<script>(() => {
+  const icons = {
+    play: 'M8 5v14l11-7z',
+    pause: 'M6 5h4v14H6zm8 0h4v14h-4z',
+    muted: 'M3 9v6h4l5 5v-6l-5-5zm9-5L9.8 6.2 12 8.4zm4 8c0 .3 0 .6-.1.9l-2-2V8.1A4.4 4.4 0 0 1 16 12zm-2-9v2.1A7 7 0 0 1 18 15l1.5 1.5A9 9 0 0 0 14 3zM3.3 2 22 20.7 20.7 22 2 3.3z',
+    volume: 'M3 9v6h4l5 5V4L7 9zm11-1v8a4.5 4.5 0 0 0 0-8zm0-5v2.1a7.1 7.1 0 0 1 0 13.8V21a9.2 9.2 0 0 0 0-18z',
+    expand: 'M5 5h6v2H7v4H5zm8 0h6v6h-2V7h-4zM5 13h2v4h4v2H5zm12 0h2v6h-6v-2h4z',
+    shrink: 'M5 9h4V5h2v6H5zm8-4h2v4h4v2h-6zM5 13h6v6H9v-4H5zm8 0h6v2h-4v4h-2z',
+    more: 'M12 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4m0 8a2 2 0 1 0 0 4 2 2 0 0 0 0-4m0 8a2 2 0 1 0 0 4 2 2 0 0 0 0-4',
+  };
+  const icon = key => '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="' + icons[key] + '"/></svg>';
+  const stamp = value => Math.floor(value / 60) + ':' + String(Math.floor(value % 60)).padStart(2, '0');
+  let keyboard = false;
+  let openBar;
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Tab') keyboard = true;
+    // In an offline file iframe the parent cannot inspect the fullscreen element.
+    if (e.key === 'Escape' && document.fullscreenElement) {
+      e.preventDefault();
+      document.exitFullscreen().catch(() => {});
+    }
+  }, true);
+  document.addEventListener('pointermove', e => {
+    if (keyboard && e.pointerType === 'mouse') {
+      keyboard = false;
+      if (!openBar?.contains(e.target)) openBar?.classList.remove('is-open');
+    }
+  }, true);
+  document.addEventListener('pointerdown', e => {
+    keyboard = false;
+    if (!openBar?.parentElement?.contains(e.target)) openBar?.classList.remove('is-open');
+  }, true);
+
+  // Case players keep ownership of lazy loading, synchronized playback and loop boundaries.
+  window.attachVideoControls = (video, options = {}) => {
+    const host = options.host || video.parentElement;
+    const members = options.members || (() => [video]);
+    const title = video.getAttribute('aria-label') || options.title || '视频';
+    const bar = document.createElement('div');
+    bar.className = 'video-controls';
+    bar.setAttribute('role', 'group');
+    bar.setAttribute('aria-label', title + '播放控制');
+    bar.innerHTML = `
+      <div class="vc-row">
+        <button type="button" data-action="play"></button>
+        <span class="vc-time" aria-hidden="true"></span>
+        <button class="sound" type="button" data-action="mute"></button>
+        <button type="button" data-action="fullscreen"></button>
+        <label class="vc-speed">${icon('more')}
+          <select aria-label="播放速度">
+            ${[0.5, 0.75, 1, 1.25, 1.5, 2].map(n => '<option value="' + n + '">' + n + '×</option>').join('')}
+          </select>
+        </label>
+      </div>
+      <input type="range" min="0" max="1" step="any" value="0" class="vc-seek" aria-label="播放进度">`;
+    const [play, mute, expand] = bar.querySelectorAll('button');
+    const speed = bar.querySelector('select');
+    const seek = bar.querySelector('input');
+    const time = bar.querySelector('.vc-time');
+    function setIcon(button, key, label) {
+      if (button.dataset.icon === key) return;
+      button.dataset.icon = key;
+      button.innerHTML = icon(key);
+      button.title = label;
+      button.setAttribute('aria-label', label + '：' + title);
+    }
+    function refresh() {
+      const paused = members().every(v => v.paused);
+      setIcon(play, paused ? 'play' : 'pause', paused ? '播放' : '暂停');
+      setIcon(mute, video.muted ? 'muted' : 'volume', video.muted ? '取消静音' : '静音');
+      speed.value = video.playbackRate;
+      speed.title = '播放速度 · ' + speed.value + '×';
+      const full = document.fullscreenElement === host;
+      setIcon(expand, full ? 'shrink' : 'expand', options.expand ? '放大' : full ? '退出全屏' : '全屏');
+    }
+    function timeline() {
+      const period = options.period?.() || Number(video.dataset.loopSeconds);
+      const duration = period || (Number.isFinite(video.duration) ? video.duration : 0);
+      const current = period ? video.currentTime % period : video.currentTime;
+      const label = stamp(current) + ' / ' + stamp(duration);
+      time.textContent = label;
+      seek.disabled = !duration;
+      seek.value = duration ? current / duration : 0;
+      seek.style.setProperty('--played', (100 * seek.value) + '%');
+      seek.setAttribute('aria-valuetext', label);
+    }
+    function toggle() {
+      const start = members().every(v => v.paused);
+      if (options.toggle) options.toggle(start);
+      else if (start) video.play().catch(refresh);
+      else video.pause();
+    }
+    play.addEventListener('click', toggle);
+    mute.addEventListener('click', () => {
+      const muted = !video.muted;
+      for (const v of members()) v.muted = muted;
+    });
+    speed.addEventListener('change', () => {
+      for (const v of members()) v.defaultPlaybackRate = v.playbackRate = Number(speed.value);
+    });
+    seek.addEventListener('input', () => {
+      const fraction = Number(seek.value);
+      if (options.seek) options.seek(fraction);
+      else for (const v of members()) {
+        if (Number.isFinite(v.duration)) v.currentTime = Math.min(fraction * video.duration, v.duration);
+      }
+      timeline();
+    });
+    // On iPhones the native video player can go fullscreen even when the
+    // surrounding iframe cannot request fullscreen for a custom element.
+    const nativeFullscreen = !document.fullscreenEnabled && typeof video.webkitEnterFullscreen === 'function';
+    expand.hidden = !options.expand && (options.fullscreen === false || (!document.fullscreenEnabled && !nativeFullscreen));
+    expand.addEventListener('click', () => {
+      if (options.expand) options.expand(expand);
+      else if (nativeFullscreen) {
+        if (video.readyState >= HTMLMediaElement.HAVE_METADATA) video.webkitEnterFullscreen();
+      }
+      else if (document.fullscreenElement) document.exitFullscreen().catch(refresh);
+      else host.requestFullscreen().catch(refresh);
+    });
+    document.addEventListener('fullscreenchange', refresh);
+    for (const event of ['play', 'pause', 'ended', 'volumechange', 'ratechange', 'error']) video.addEventListener(event, refresh);
+    for (const event of ['timeupdate', 'durationchange', 'loadedmetadata', 'emptied']) video.addEventListener(event, timeline);
+
+    let timer;
+    function show(touch = false) {
+      if (openBar !== bar) openBar?.classList.remove('is-open');
+      openBar = bar;
+      bar.classList.add('is-open');
+      clearTimeout(timer);
+      if (touch) timer = setTimeout(hide, 3000);
+    }
+    function hide() {
+      clearTimeout(timer);
+      bar.classList.remove('is-open');
+    }
+    bar.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') show(); });
+    bar.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') hide(); });
+    bar.addEventListener('focusin', () => { if (keyboard) show(); });
+    bar.addEventListener('focusout', e => {
+      if (keyboard && !bar.contains(e.relatedTarget) && !bar.matches(':hover')) hide();
+    });
+    bar.addEventListener('keydown', () => show());
+    bar.addEventListener('pointerup', e => { if (e.pointerType === 'touch') show(true); });
+    host.addEventListener('click', e => {
+      if (bar.contains(e.target)) return;
+      if (e.pointerType === 'touch') {
+        if (bar.classList.contains('is-open')) hide();
+        else show(true);
+      }
+      else if (options.clickToPlay && e.target === video) toggle();
+    });
+    host.classList.add('vc-host');
+    video.controls = false;
+    host.append(bar);
+    refresh();
+    timeline();
+    return { bar, play, expand, refresh };
+  };
+
+  const film = document.querySelector('video[data-player="film"]');
+  if (film) {
+    attachVideoControls(film, { clickToPlay: true });
+    // Autoplay with sound is not available in every mobile webview.
+    film.play().catch(error => {
+      if (error.name !== 'NotAllowedError' || document.hidden) return;
+      film.muted = true;
+      film.play().catch(() => {});
+    });
+  }
+
+  // HeyGuys brings the masked layer out of a template only near board 15.
+  // Anchor the bar outside the mask so its edges and icons are never clipped.
+  const effects = document.getElementById('artboard-015');
+  if (effects) {
+    const observer = new MutationObserver(connect);
+    function connect() {
+      const video = effects.querySelector('video[data-player="effect"]');
+      if (!video) return;
+      observer.disconnect();
+      const layer = video.parentElement;
+      const host = document.createElement('div');
+      host.style.position = 'absolute';
+      for (const key of ['left', 'top', 'width', 'height']) host.style[key] = layer.style[key];
+      effects.append(host);
+      attachVideoControls(video, { host, fullscreen: false });
+    }
+    observer.observe(effects, { childList: true });
+    connect();
+  }
+})();
+</script><script>window.PORTFOLIO_DATA = {"title": "永信和瑞内部管理系统｜PC 端作品集", "fileKey": "axW0MsA7pzaMGgqcfMR2nV", "pageId": "34435:27566", "designWidth": 1920, "exportedAt": "2026-10-15", "orderRule": "最新 Figma 可见正式画板按 y 从上到下、同行按 x 从左到右；隐藏素材排除", "sections": [{"order": 0, "figmaId": "38700:57150", "fileKey": "niAk8Ov2jrVuET2pBTteOs", "name": "封面 · 永信内部管理系统", "slug": "cover", "width": 1920, "height": 2250, "image": "assets/images/2026-11-05/cover-38700-57150.png.webp", "exportScale": 1, "videos": [], "type": "image"}, {"order": 1, "figmaId": "36086:20973", "name": "01 洞察与策略", "slug": "01-insight-strategy", "width": 1920, "height": 1080, "image": "assets/images/2026-10-14/36086-20973-6268bb76.webp", "exportScale": 2, "videos": [], "type": "image"}, {"order": 2, "figmaId": "35366:33400", "name": "02 项目背景", "slug": "02-project-background", "width": 1920, "height": 1338, "image": "assets/images/2026-10-14/35366-33400-ebe73705.webp", "exportScale": 2, "videos": [], "type": "image"}, {"order": 3, "figmaId": "35366:33187", "name": "03 用户痛点", "slug": "03-user-pain-points", "width": 1920, "height": 1311, "image": "assets/images/2026-10-14/35366-33187-78ebc768.webp", "exportScale": 2, "videos": [], "type": "image"}, {"order": 4, "figmaId": "35366:30836", "name": "04 设计方向", "slug": "04-design-direction", "width": 1920, "height": 1465, "image": "assets/images/2026-10-14/35366-30836-440ae3a0.webp", "exportScale": 2, "videos": [], "type": "image"}, {"order": 5, "figmaId": "35366:33051", "name": "05 产品架构", "slug": "05-product-architecture", "width": 1920, "height": 1276, "image": "assets/images/2026-10-14/35366-33051-c65032c3.webp", "exportScale": 2, "videos": [], "type": "image"}, {"order": 6, "figmaId": "36086:21128", "name": "06 体系构建", "slug": "06-system-foundation", "width": 1920, "height": 1080, "image": "assets/images/2026-10-14/36086-21128.webp", "exportScale": 2, "videos": [], "type": "image"}, {"order": 7, "figmaId": "35366:30939", "name": "07 规范先行，构建同源设计系统", "slug": "07-design-standards", "width": 1920, "height": 4529, "image": "assets/images/2026-10-14/35366-30939.webp", "exportScale": 2, "videos": [], "links": [{"figmaId": "35366:31202", "label": "查看色彩规范", "href": "https://www.figma.com/design/axW0MsA7pzaMGgqcfMR2nV?node-id=22090-32697", "x": 277.5, "y": 1319, "width": 105, "height": 28}], "type": "image"}, {"order": 8, "figmaId": "35366:31878", "name": "08 沉淀随业务演进的设计系统", "slug": "08-evolving-design-system", "width": 1920, "height": 6766, "image": "assets/images/2026-10-14/35366-31878-b23372da.webp", "exportScale": 2, "videos": [{"figmaId": "35366:32225", "name": "模块化设计演示", "source": "assets/videos/video-01-modular-design.mp4", "poster": "assets/images/video-01-modular-design-poster.webp", "x": 150, "y": 1010, "width": 1620, "height": 1065, "radii": [16, 16, 16, 16], "opacity": 1, "scaleMode": "FILL", "sourceSha1": "a8d3385783e0095361133156a13b4576f0214c82"}, {"figmaId": "35366:32235", "name": "chart-wall-motion-4K-v2 1", "source": "assets/videos/video-02-chart-wall.mp4", "poster": "assets/images/video-02-chart-wall-poster.webp", "x": 240, "y": 2411, "width": 1440, "height": 993, "radii": [48.75, 48.75, 48.75, 48.75], "opacity": 1, "scaleMode": "FILL", "sourceSha1": "0b0efca99acea360ff7bc2f998730e567db77e04"}, {"figmaId": "35366:33050", "name": "component-wall-motion-4K 2", "source": "assets/videos/video-03-component-wall-stream-20261106.mp4", "poster": "assets/images/video-03-component-wall-poster.webp", "x": 240, "y": 3854, "width": 1420, "height": 887.5, "radii": [0, 0, 0, 0], "opacity": 1, "scaleMode": "FILL", "sourceSha1": "41745723ed73518173c418c3195628f891ab7b4e"}], "links": [{"figmaId": "35366:32128", "label": "查看设计规范", "href": "https://www.figma.com/design/axW0MsA7pzaMGgqcfMR2nV?node-id=22090-32682", "x": 277.5, "y": 548, "width": 105, "height": 28}, {"figmaId": "35366:32170", "label": "Grid / 页面栅格", "href": "https://www.figma.com/design/axW0MsA7pzaMGgqcfMR2nV?node-id=22090-32657", "x": 780, "y": 274, "width": 900, "height": 32}], "type": "mixed"}, {"order": 9, "figmaId": "36087:21235", "name": "09 设计赋能", "slug": "09-design-enablement", "width": 1920, "height": 1080, "image": "assets/images/2026-10-14/36087-21235.webp", "exportScale": 2, "videos": [], "type": "image"}, {"order": 10, "figmaId": "36151:14190", "name": "10 从问题出发，让设计产生价值", "slug": "10-design-value", "width": 1920, "height": 1080, "image": "assets/images/2026-10-15/36151-14190-44ec918d.webp", "exportScale": 2, "videos": [], "type": "image"}, {"order": 11, "figmaId": "36087:23851", "name": "11 设计成果 / Design Proposal", "slug": "design-proposal", "width": 1920, "height": 1774, "image": "assets/images/2026-10-14/36087-23851.webp", "exportScale": 2, "videos": [], "type": "image"}, {"order": 12, "figmaId": "35422:82630", "name": "12 首页体验重构｜改版背景 & 问题洞察", "slug": "11-homepage-problem-insights", "width": 1920, "height": 2348, "image": "assets/images/2026-10-14/35422-82630.webp", "exportScale": 2, "videos": [], "type": "image"}, {"order": 13, "figmaId": "35435:82882", "name": "13 首页体验重构｜设计策略 & 核心解法", "slug": "12-homepage-core-solutions", "width": 1920, "height": 1447, "image": "assets/images/2026-10-15/35435-82882-1e06b9c0.webp", "exportScale": 2, "videos": [], "type": "image"}, {"order": 14, "figmaId": "35516:85739", "name": "14 数据检索列表页升级｜改版背景 & 问题洞察", "slug": "13-search-list-problem-insights", "width": 1920, "height": 1786, "image": "assets/images/2026-10-14/35516-85739.webp", "exportScale": 2, "videos": [], "type": "image"}, {"order": 15, "figmaId": "35544:137595", "name": "15 数据检索列表页升级｜设计策略 & 核心解法", "slug": "14-search-list-core-solutions", "width": 1920, "height": 2760, "image": "assets/images/2026-10-14/35544-137595.webp", "exportScale": 2, "videos": [{"figmaId": "35813:2291", "name": "经营线索_自动布局与悬浮反馈_2K60_v5 2", "source": "assets/videos/video-04-search-list-interactions-stream-20261106.mp4", "poster": "assets/images/video-04-search-list-interactions-poster.webp", "x": 192, "y": 1587, "width": 1632, "height": 1020, "radii": [0, 0, 0, 0], "opacity": 1, "scaleMode": "FILL", "sourceSha1": "46dce02f5ba7009d5d439a24aa78967abdd3fc9b"}], "type": "mixed"}, {"order": 16, "figmaId": "35551:142541", "name": "16 审批流程页优化｜改版背景 & 问题洞察", "slug": "15-approval-problem-insights", "width": 1920, "height": 1990, "image": "assets/images/2026-10-14/35551-142541.webp", "exportScale": 2, "videos": [], "type": "image"}, {"order": 17, "figmaId": "36102:110006", "name": "17 流程页展示", "slug": "approval-flow-showcase", "width": 1920, "height": 2046, "image": "assets/images/2026-10-14/36102-110006.webp", "exportScale": 2, "videos": [], "type": "image"}, {"order": 18, "figmaId": "35582:145820", "name": "18 审批流程页优化｜设计策略 & 核心解法", "slug": "16-approval-core-solutions", "width": 1920, "height": 1229, "image": "assets/images/2026-10-14/35582-145820.webp", "exportScale": 2, "videos": [], "type": "image"}, {"order": 18.01, "figmaId": "142336:13846", "fileKey": "4GQxRiQ3lgMGg0azMk3pyK", "name": "18.0 项目资料文件管理 · 交互展示", "slug": "18-0-project-documents", "width": 1920, "height": 1731, "image": "assets/images/project-documents/board-ccb750f3.png.webp", "exportScale": 1, "type": "mixed", "videos": [{"figmaId": "142336:13859", "name": "项目资料文件管理 · 交互演示", "source": "assets/videos/project-documents.mp4", "poster": "assets/images/project-documents/poster.png", "x": 237, "y": 707.8125, "width": 1446, "height": 813.375, "radii": [0, 0, 0, 0], "opacity": 1, "scaleMode": "FIT", "clip": {"x": 237, "y": 708, "width": 1446, "height": 813, "radius": 32}, "sourceSha1": "89bfa004ce740d88d4b2cc670e9d4860cb1dec66"}]}, {"order": 18.1, "figmaId": "12:13846", "fileKey": "4GQxRiQ3lgMGg0azMk3pyK", "name": "18.1 数据看板设计｜企业数据看板 · 交互展示", "slug": "18-1-enterprise-dashboard", "width": 1920, "height": 1812, "image": "assets/images/2026-11-20/dashboard-12-13846.png.webp", "exportScale": 1, "type": "mixed", "videos": [{"figmaId": "142327:13865", "name": "永信数据看板 · 交互演示", "source": "assets/videos/dashboard-1920x1229-7883d9e4.mp4", "poster": "assets/images/2026-11-20/dashboard-poster-7883d9e4.png", "x": 240, "y": 684, "width": 1440, "height": 921.75, "radii": [0, 0, 0, 0], "opacity": 1, "scaleMode": "FIT", "clip": {"x": 237, "y": 684, "width": 1446, "height": 922, "radius": 32}, "sourceSha1": "7883d9e42bcae750600310fd9b51ec27aade9ee6"}]}, {"order": 19, "figmaId": "35986:20926", "name": "19 移动端协同价值｜场景与设计定位", "slug": "mobile-collaboration", "width": 1920, "height": 1197, "image": "assets/images/2026-10-14/35986-20926.webp", "exportScale": 2, "videos": [], "type": "image"}, {"order": 20, "figmaId": "35853:27943", "name": "20 移动端首页设计", "slug": "17-mobile-homepage", "width": 1920, "height": 3322, "image": "assets/images/2026-10-14/35853-27943.webp", "exportScale": 2, "videos": [{"figmaId": "35867:10534", "name": "bottom-bar-hd-spacious 1", "source": "assets/videos/video-05-mobile-bottom-navigation.mp4", "poster": "assets/images/video-05-mobile-bottom-navigation-poster.webp", "x": 743, "y": 2774.72265625, "width": 942, "height": 207.107421875, "radii": [24, 24, 24, 24], "opacity": 1, "scaleMode": "CROP", "crop": {"x": 0.05946960672736168, "y": 0.16705426573753357, "width": 0.8810609579086304, "height": 0.6303762793540955}, "sourceSha1": "ef901670b560bdff173b4f53534cf8738a6995b9"}], "type": "mixed"}, {"order": 21, "figmaId": "35872:10543", "name": "21 移动端项目详情页设计", "slug": "18-mobile-project-detail", "width": 1920, "height": 1693, "image": "assets/images/2026-10-14/35872-10543.webp", "exportScale": 2, "videos": [], "type": "image"}, {"order": 22, "figmaId": "35878:14397", "name": "22 移动端客户管理页设计", "slug": "19-mobile-customer-management", "width": 1920, "height": 1682, "image": "assets/images/2026-10-14/35878-14397.webp", "exportScale": 2, "videos": [], "type": "image"}, {"order": 23, "figmaId": "35685:41291", "name": "23 项目总结 & PTECH模型", "slug": "20-project-summary-ptech", "width": 1920, "height": 1200, "image": "assets/images/2026-10-14/35685-41291.webp", "exportScale": 2, "videos": [], "type": "image"}, {"order": 24, "figmaId": "36087:21358", "name": "24 智能协同", "slug": "21-intelligent-collaboration", "width": 1920, "height": 1080, "image": "assets/images/2026-10-14/36087-21358.webp", "exportScale": 2, "videos": [], "type": "image"}, {"order": 25, "figmaId": "35692:42674", "name": "25 AI设计落地方法论", "slug": "22-ai-design-methodology", "width": 1920, "height": 1365, "image": "assets/images/2026-10-14/35692-42674.webp", "exportScale": 2, "videos": [], "type": "image"}, {"order": 26, "figmaId": "35765:11368", "name": "26 AI设计落地 & 执行框架", "slug": "23-ai-execution-framework", "width": 1920, "height": 1383, "image": "assets/images/2026-10-14/35765-11368.webp", "exportScale": 2, "videos": [], "type": "image"}, {"order": 27, "figmaId": "35853:2295", "name": "27 设计系统驱动的 AI 设计工作流", "slug": "24-ai-design-workflow", "width": 1920, "height": 2519, "image": "assets/images/2026-10-14/35853-2295.webp", "exportScale": 2, "videos": [], "type": "image"}, {"order": 28, "figmaId": "35888:17373", "name": "28 规则转译 · 建立 AI 可执行设计规范", "slug": "25-executable-design-rules", "width": 1920, "height": 2820, "image": "assets/images/2026-10-14/35888-17373.webp", "exportScale": 2, "videos": [], "links": [{"figmaId": "35893:59781", "label": "移动端 Design System Rules 文档", "href": "https://yongxin-mobile-design-system.meng-pm119.chatgpt.site", "x": 656, "y": 1719.0078125, "width": 608, "height": 36}], "type": "image"}, {"order": 29, "figmaId": "35901:65354", "name": "29 样板校准 · 沉淀项目专属 Skill", "slug": "26-project-skill-calibration", "width": 1920, "height": 2590, "image": "assets/images/2026-10-14/35901-65354-2b5986cd.webp", "exportScale": 2, "videos": [], "type": "image"}, {"order": 30, "figmaId": "35890:18569", "name": "30 规模复用 · Design System + Skill 驱动生产", "slug": "27-design-system-skill-production", "width": 1920, "height": 4248, "image": "assets/images/2026-10-14/35890-18569.webp", "exportScale": 2, "videos": [], "type": "image"}]};
+</script><script>window.PORTFOLIO_SCROLL_ASSETS={"boards":{"cover":[{"top":0.0,"height":100.0,"width":1920,"heightPixels":2250,"src":"/projects/yongxin/screens/c87c42620552d811.webp","phone":"/projects/yongxin/screens/79937e98b09cf88e.webp","preview":"data:image/webp;base64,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"}],"01-insight-strategy":[{"top":0.0,"height":100.0,"width":3840,"heightPixels":2160,"src":"/projects/yongxin/screens/22002dd1a6e5ce7c.webp","phone":"/projects/yongxin/screens/2876f9d56f3e162a.webp","preview":"data:image/webp;base64,UklGRmQDAABXRUJQVlA4IFgDAADwEwCdASqoAF4APvFysFGppySnqjSZ8TAeCWUGhMV1QJNbamXqvhp/kkfSjcFXucV5KwxMXM8h9PZ1quv/nnjGnctgiCIiOwuYMDhgjPCCHCogBcWvuIcm8z/hn9qbmbKJBMO536m4CCYWyYJw/YekAHStjUgAb3Q8fkZ+mUcQSPDV5B02QZ9LcXeR5jCspI4c8c+f/LA987OWu560QyXkv5RR7mwQIQAA/urr5V//4IL+IL+IJP//Ffyq9ZNA0j2EekkRpg7FDF8qXRL7+3dkO3GOUjI1PpMOl4SbB+SzxzPMnxgMO0PcA9dKxYYKHQM3wHOsH4yM892xI+sjuevQwKWhkzMt9scMLhgZ9Cl7HAQt/LH7kpgjOTBPvO3WEk3MTY65sOZSKmsKnMyUW+lQTmNmo5m0Mpbf54UsfGHBDByD7tx4wdlcKUbvHldHp9feB4DmLHTm+VRA1VwLRfQE5Qy8v4Iq5ODbBQFhY6AlwulWFga/aUSBQ3feoailQRu5tLmjroFSRsNn0nL8/f4EwoWui2x2KIFLPomSgqHX8RMK5B0+Vf2QLJ6ra3V/KQVY56XondhqUNfIOijD4jkpNMHVON+neUXMh4Sj4wCVBeOgVzSTjRO7epvGRbh4fU/7jWzTceIkUzMCwU8mnW+fhb7IQqKfyAUb3FYghe+jDcmDYaTmhsOTuU0rm+lcIy6zfsPSZ/mOvakOIl893zCIYJvIHOshhGQFKZaGbIeWUqZt0cmn2/bXpunTMxaEkhJWbSkPDcajSxfnOkm0dTLjeG7+zMBCE3S2dtTClUgGee1lw53FrA9vb0//ViDKR6PAig5TeMGnee2OB1ETxRoLhHdux6/s19fKOxC33Be4Pj7iW96E5zUQTGhrFGjyuQlOCaaeXH6FA3sbzveqRBL7Ev0CtG6yL1Gmcb9soWMqh31031q49+c71cmxlI/xLx4MqNdBPGXWhQ9GlHI4RP0HcKbOWy6INPzRNy320Up34UpzNgm9h+0/kNwMeOfyqfG8jbly58qbqb9ZB+WFqbUbFnBjfKjcv/lPCNPlghWzXxH9s55vAeNpmJj9JlOFtI1uzXXzHVG6yMZ5nXy39bbnJWJ0YZhA7W2gcADnPQe4hWSzdlo4AAAA"}],"02-project-background":[{"top":0.0,"height":100.0,"width":3840,"heightPixels":2676,"src":"/projects/yongxin/screens/50c78641fada1294.webp","phone":"/projects/yongxin/screens/2e29003941f70916.webp","preview":"data:image/webp;base64,UklGRooFAABXRUJQVlA4IH4FAADQHwCdASqoAHUAPvF0sVQppqQkIjK7aTAeCWUA1dkq/S8oeBztv/5l0Qmmbb0TkJ2BxT48y9F4Q6RHBu5tSR1Yj23NpMyk/Yoc0AeasqmSIICqsDB9KN2zBY06qP9dYGJU9XVnIJOQN0P6uwLk5yeYQpb2GWeY3I6qYF64w4ZtrgfhxSRUmaIk8t/6fze4uJzGmzHwCl2K0GT7vOixVUPGFVzCMenAI8tBulPoWjUB3kUrMsgWtWvUvBsYL1RxPRh7/35tDwRr9WmBh/jSNFcrQ1PeYz/Qg90cpCUu7zj6piFE5KV/oy1jFWRLWnTVqgXFpr7mp6N3A5OF6Yrer7wGz21rrrBzgAD++mTb7+t1PfANuvoeviY/uxH1JYZoJOI1GIIWiYLkiQ8ZZxuuignDUeShvd/1IroE+q4Vc/KF3r2TIPjIJG5Z00hWWyrCiVFnZLKd7LvpNx3Prh3c5el3znFIfycWd/K7Nd1ntaPAvREd35yPhSET4xuRaoql3Mrq7uNFNnwH5dC7HoscC0ZQpdogJH5mvYou4Sy/G6k5zI3CmZXHMx0W1v72cTFfiJsRWAbM1Z4rpYNpQKGvIo1+oq/9qk0gKHd5aT4c7YBPagHSxXrgS2Zh+45/ipt5yOix2r21N/R/gJmwkrb28GnTeOHwxACz+aEbKnLWDW9kexNVMseoC03+vzhdlz1N0jWud6w7eAdmJE/kdRLt8cdxXZyETjNoSYhowd6s6nu2n1S/ARhBvJSueSoAToMHvsUdTjEFTxI7anBU+ig9Jx6YKBKxRbjP/+3imY6DwQ1f/TMcMLKsXHBD3cUpMUXcK928WWMi0MGSqDtwmREfwjldkV3oTckbiJyEH0+Xn4ChnNc3KcWgsiGpO4v8YAv4kY3cLLBoCu7SQOR/wUYK5ICBdcyi2SO4Vbw8W3okL0++WZvnBZYxg5oqsQ8C3BuVEt1j9goI1xZp9k6MxUPYoeaMXE/hQaZ6toO8hZPARo2G9qvxiMztsiHvkGCZspeZX7gI7e8WMZgazgoEZEoaH9SCYCxhDN2xGXQ3kns+4tWY0qDF32J2ahnocm5zsPDt4zt093gDOyQs5cbUbkIQo00wJ99S0kxtpe5YoB26UOSOpt8nVnxrYzVPtRdI+XIlvxRBPrxUWlSakq/QiHXMbLRreYw4U/36tyeB2XTK17/vk8YB4ELp6y/lw//AUL13dIJlxYZyQ+8AOwpl4heuWTZg0RJ+W3ijSOZTSH3LHrepikFOBIUCATojOi0Dkf+TlYOOM2vCj7Vs3acCu/5VmelA2DS7yMj/nnBt8DrmDNgpZCqj2xJ63baZ0Jh3sM5AGwEABSIBt0u4Y86kAIhyq2N0Iwf9oELcLgnjmYBTjkXigIgn8siiT+E7scSJJkAmNvZpI9cM/l8WzCi5SSx5soBd0khtVEeyun6QOSI0gU9KEAesPyWtxOPwkwx4KwyLR3BvotsShsOQEVlZ+hTFEOEgdmjJUFWNbOO1cSlhxSvXZnMngzFtoH68ZNHMKNpYFBP9HcRvoxnJBaZM588btx+PX28HwFVDfIhFLPW/kQFC9r5g5DVylW8UDz2TFCqFVvaw6NRhTAu31kECfvQ61UUq4Ki1/qyh8jB6dt2lyDBr6iW2dCbfhudeFLnsBAgiz4KZzb1lso3TgBgJqRRLT2wAbmyIRKsVgmUEhEOy4lQpGUTFIj5mzgtuedLQYVOOOl/vG7gyvjSj7VxY/tBk7seYWoxuSA1zomxg0DYVC9DcmT/VO/0/GOaaoaJpEZIiNqjZNf7ZPhRp+MlQL7RcZ0Xibhy2+pR6a+f9ioD2Ii1MfKuE6/4w/I1K5X9k6SU8Iv8KTfquVODpogAAAAAAAA=="}],"03-user-pain-points":[{"top":0.0,"height":100.0,"width":3840,"heightPixels":2622,"src":"/projects/yongxin/screens/93cfc991ca560071.webp","phone":"/projects/yongxin/screens/fe0910a680bd4f09.webp","preview":"data:image/webp;base64,UklGRm4FAABXRUJQVlA4IGIFAADQIgCdASqoAHMAPvFwr1CppqQjqHN8CTAeCWMA0V9APRztoOdt01Lecf99kkeufspluBB+Tir3xiesh4Jf50sfMpQkwijBY37HX+RwnNcKHF7UlGgCdpO9+YcbKyHOK+a9+SWEYJu6GVP3TDbjrbeS0JpSn2x7/3ziRrdh+fgKUjP4nugapIljMy4DSoQ71FqtYXbgvqQVSM7PNiZ19MKiUePxSdf0niFPqxKsr3qwbtX1UPopm+ADbubJA6EZhFuYWEbZfsq5Puiqn2jLbDEFnI92bfP8KFMHsXTn4V1vx1KBtHGthO8Cm8U0d2qj0nv5kC9oxh+nTKKe0BoiF6S9fKKb/7HEgeXIzrKygrGlqS5GJi0BLLAfLFkJ26wIAAD++ybaXZk6M6eMz0KYWR+QnWQTrfm4/CdM32/E95MaM6X+xnM0q2kW/gMp9Zedhlg9d9edX1LK4oufWbsp2WbuSh3kEjAdMjZfP0VIqpNGfL9wP2SvHH6TpBBHEtg+79dZqthhU/snbWe2SXB8f/BAe9PuTDgOCfbfcZnwVTQ4h2AsTzv4w8/vtY4g7yq/0tG/IO2WsKTwp3ab5BXiFwnGN2RHb9Knjmhx5SDA14Lb14sm8DgVr7a9H3NaDlMjoCtqajx9soFQKi7/fvwQVR/a4rlnnYE6CBIDvGUA4jlfuEJLiuxoynRK2EGuvIcIdYg33RbYMXAm2oItDnQ7Nt6pQqxzOBKMKWJG71XM5YxSNfHq8oAtelNzJq2G2PcSIvyG62seLr5bb2NuUyCSPTcLr8ngO+wBuzEIiT0YOsS3/xtO7uLDRJmOEL5R4J9GUESdq1u8QL6YsL9rdAyCYkl3dEgYQmmTCE3ZrbNC2zjp5Ocrfdz5aBMzRsWtA80v26/Lqk91Og2PhpLF1J+S7iCbGUXD8f38gMSKCCN58GmGHeTrRZ+oSmK6iiFFh74ebCtjwxDEvfFBjNa2GiDmvkouSh7QIY0tX0fmcTo8tZtRILED/IOcMWPLHdNRr59Y23f68Zo5ggb2ztfIdksiZp0bMjb7+ODa8vPVFD0D9JBYwIhTP0ZtS+aDNl9XC7kuh8g17X0VsLylRotCePEatqix+DwEmyqwFddkh6qNZnJzcAUR36gShRXtnPhVJVqYtGDqYOubUQB4yBmgr15a6zovBYz2ftLWUOfuFpjb6wiyozqf9TgqFS/vKxIsYagoT91baH94f8oi4CtZSYqAFgXOKq+vRO+bKFG8PYy/EdUG2nUFH017BW2Gfcb/9mhg/mTUyV33YFwKxFJOqR18HwlalSWzNQXmQaBucJmJZSlMXwVwzo+FNmUeT4LwjMm4EvfyZQw82g51WFjYvIDEavPi84bIKeiCB4F9GqD1/8UzaZAhlhoHhktK4EXDWuwIWg4j+PGy1rUbFMMT1U2M4CFo2C9NFLSKwcTj2LlrAyX3p3fvOn+Di7XJSzBAlGzQp2dYHkmirrCyEytYZPHW5GO71HeOSUW2f+XchNxQimrBlIrMyw25hv8DHxXQ+xUdcPGkFRP9zRxZgt+DJVo0g6CM9M9Iqwmm8PIMDD19ZSreVzStPM40ULWJEZHaVmHnwnNxlusR4/cqLUWtO4Pq2VJ5bk5YkGaWykArbSDxeGPEoLq2coEzlJe0lhkdgD2QxJ4EjJT8CimZcinGiKx+6UeTeKGdmo2vRb3cpYBLZabRkWftpghFPy4hYzUspW0gYxSwg9+MRuay+Vk9ovTLbrJnB6d8yBX42glhxQgWh7AIxSZ1XHowfj49EY0VTmMnr1JQl05aXRhsHpKI0ETZXuhG9dE0rhSeGZLraBOnHkdgqqAA"}],"04-design-direction":[{"top":0.0,"height":100.0,"width":3840,"heightPixels":2930,"src":"/projects/yongxin/screens/226c7d08e7a92ad8.webp","phone":"/projects/yongxin/screens/1d4a218b0b2c1f7a.webp","preview":"data:image/webp;base64,UklGRt4EAABXRUJQVlA4INIEAADwHACdASqoAIAAPvFurlIppiQiqBgK6TAeCWUvJGQiwhOukAO6nNTVXnntNmbJQ372a4CWBX6DDstN/5kS0g1+tSBMZdK461Xs9FMyxYt4dW6jfmLKwYgTuS8hyXUuh0+yYtFovAtf5mQFusSRZIs7NJJC2el9g2v6IdkP8itxIesfCfX9JeV0up7Kz1+nsirjcuiGzpEf9uwaGL3Er77a7I2r7C85+dMIKmMYelmA92UdvTQw7N/d0G9p9RVi0BEshJ5MrLhy5a3z3GMCKBY+4fMU9uLsZZIWPYwfSYo+AWzOqOG83sjeErLnVt+GAAAA/vHBVgP6LfzGN6yWdpHXzSssacg5payjYTXf6ngfR5j+WL1LfVGQe+Y6qEdEUPP9Da9TUwggPC6wfsmbsbEt24mx1194BzE2D8WVO4Yymn5ujPmZt6w71tHdrLX/jBetLnz/xqIvRiKIqL/8JmQCe3/J8NR3dqOiT4MDyj1haPvskIEj8T198sc0ffU8LcZ6usAu1fmtUqfgVt9ZVasYIOmHLtocYkUkCIaRxKQl8C5kt/kSvRHeY/GKHnNCV3H0Kv0P3vb6jaU6YHIVQjUbj/Czk13KOEvmgkn6ZZH23tF4T7v9ZMy4UeKU7PzjvKSBwV6aBcRKsZkM9V2O5QpeJZrf4I7VjoVCH6OeDZxuEOKnoK6uUh7jDZZybpTcqqfovcC5psaF0XbK3EbAlZIFq8TXL4SAcUSVmqwVkQC9h3rZ92Pf1LzyZd0Q3nelV4HUmMXTEEOW0tOd5GLUNFf/xsjIYcJjo37c3VoajainQNXnNBNeUJWobjITdiIfGYT5Q1UzFzySMkp5M1VokzU0kjUkc072z+uiHGoWekNY8RXlWNhoBwQCpt9R8Xf6GKj2za4eaYxRc/1H/z8pu5FzW/Ui8kLRUD10Cp0D4MWBhc9Xwqp11CYNQzn5GTHlMpdBoiV/sDhBrmZQ0BMAgG8P2g5JPmjun82yR987lONa6vrvx0AsP+Ovy2QjzhA0lL6wrX7gpZxgukKPQ0KYY71p15urN888Pg1kpDaLidppDVP6e6TXwI+4RvTi3/dfWc1gy+sqXhC2stTGLFkZx9wLOBBfzt/krotJWjgVg0gqbPwsTOEjbWHjBb0JDZrTzfnDUxgYCAIdSAgBV0WV2l5FQ4P9FWWXQJXmZkKNQUjcraupGnfmhXr5oBOMv7mFZ0rcKX/S4NKbuDLYg2YLPK1MlD1Vlb98yrAXgCt6UNE2KsFApmaOhO7AlPP0O00wvQ/vIqaJnCLf2FWjKHFLScZtcSShTidJMkYcT9W9R1fb/+KJ7HN7P4NwTT7tWGatL3/NRCCeNM17Ie8SgdszKbE4jsVttsyBpH/65eM5VZjfjpjIjXEPS2tZZGAuUBRlnrrwHBtrcL5vcd1DMyVbo58VRenw4c8534QJUgpxq8D+VxcWKAcZma5g27FGjJmVunIW493tYkV/tQJWdG8X+PUV9Va4ElywBMHw1hjdKGda5X7JbF6sEIWhXF4PFfKSEB1l6kPO/Ag/+6VCEgl6MT9IFBjuKGEZSQjVNIKC7LCv80FPxGyBfbhwf5OsOpUCzFWXkp2BLN1UYxxME4V2qCwAWkEd/DgQc+OXLhk8zv4AAAAA"}],"05-product-architecture":[{"top":0.0,"height":100.0,"width":3840,"heightPixels":2552,"src":"/projects/yongxin/screens/4eb698883ba36c64.webp","phone":"/projects/yongxin/screens/e764a8b10765c590.webp","preview":"data:image/webp;base64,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"}],"06-system-foundation":[{"top":0.0,"height":100.0,"width":3840,"heightPixels":2160,"src":"/projects/yongxin/screens/46788eab12a57f52.webp","phone":"/projects/yongxin/screens/e4ca91fddc04bc91.webp","preview":"data:image/webp;base64,UklGRnYDAABXRUJQVlA4IGoDAABQEwCdASqoAF4APvFyslQppiUoonM7ITAeCWUA1IBwbMd9I0kGy2UrDrM77wcj3fGMgl7U6zBwaxZwv8dZ/qfEGjX0JhhxFleVL+td19mvOHa6fRMPqVOHWzwJaGNdLpG7jb4Rs+5QekFXGOtfaFsuHyBRgbPRClIGK1LVBzRlHu4DEjh5XwHv+HCo8FfdtxVj3PkR8WUWEcP7RH5l7foAKjIAAP7sNZH//+N4/FP9bdS//WrkzyYOMYlryq6zXHtf6x/7xbDl6bGvY9UTupya00iYZZQnitOjsSoNUA79cammbOCD+fmDCZyYnQmgT/4lqK6UleVxPMgTn/PSwxLCDGsRpg7FUCv8NB2+eiGqwQFORK5g8VW7WaSsizMCJS3qgQcAh6MBMih4rJVVideLzA0Sv/hkSwE/4/lN+6+oCd92MEIsK/TimRmEntealfjG1I+oECuFvSenksnPH1U24aVZ2LtbbS+kv1o5jbPy5w5LITGufNTAj2jr42ndFrFP27U122SnbCzn3g43zuGglX6kXl+ls7csVzyyGV+mtPiXK2ImDXl6x9RkD83GyVskTTERChp/6T+GlNqo+7W7jO6maeJIOIa1OZYneNenp3uxhjp3YBZtI8rz63vz/yf8DzpXIdd0uWfFAg4r90BPrRRuJ/F1v9QHBlMLMFT/ydm4fPdGDqX8qjLpw/DgepSHtCDzPUF/y/x4YF/j/pk4QSRzivZ+3ytmOWiJRyMnoeN+KHguoC3ZsoEQCkhtywSeR8iT197PLxr3CGCdg4Bi7B5AbJoF2RB5h+1mSMfSBG5KPUDd/TbyMV1PfD/GBHYLEeY/gsJ36zMnyk7CeipUw1fyripWmH7aBOF1n9pCXzcB/HRr9s4qZAKtqipFtRO7E8mjk0BBMgXddxS2BHjUPLATVaIWHUAeOTjiwh5kI/xT6sHshnJ5v9EyzwnAPSCylesTvq9EC18wctBxXLDaVXkizUDbraMxnwDdVZ9+E08vwhDFS5ZgGLiheYJm1XZ8EsWwm+f+dMVmjjj9KpLiaCkVco4E97GLNl9ebvu0DxfYYtYDO5img+VlDftASp9ShpzvkrxRkJavVwvoSlMYM6JAI26BKgZHTJDg9YERsx1IFXWeUXqO+e+1lEgACWb504Vz2iNwAAAA"}],"07-design-standards":[{"top":0.0,"height":33.32965334510929,"width":3840,"heightPixels":3019,"src":"/projects/yongxin/screens/1b8d2bbb3fb9fcb9.webp","phone":"/projects/yongxin/screens/a95cf5aa182e54c8.webp","preview":"data:image/webp;base64,UklGRuwCAABXRUJQVlA4IOACAADQEwCdASqoAIQAPvF2slWppqQpIRVZkTAeCWk7fglKfbIzbxwsjmL8E9K+z2IP1E4jZ/nZkGFOWuMXvslg9gnHDwmjEIyqKUtW+/iVWxwCGTOMOsHaVxBsclK//9VTiOi38NK3DGS17jAROLXfHCHbaHNI0eGHZeAvVbyhoB5IVL9PPpmD2WwkBZoKrqdqFp2t3s4yCSPdcaCqpF0a8f2qXgKFTOdt8AD+8bitkng2stLTujzMCT+ZAVWm3xLgekser/2GKDeQavdpIlwXejzaKPY/IA/waiJeSSfRvB8xCRXPNuX2uPATH48jUu1Z+AcSKFebGf51jiGmTm28wkjoZ9Yv33ZAj7xsW11P7a5ORHldbdWQ8gEy1sgCgXUd5kiFaS6DrRx+tdMItzYMtdMf45T2EnJysX/D75uXRAqYgR8yPtJGyAeIVDTGCZGBgxWzAUSwtUQzn/aWQLyzLyQggIYlZBwfkUzKf4rLnsudLoipvgn6nJV1TzZiW8QMDI1W9qGLLmcwj8vSiqXNEaF+H2TJVw75mPR5VI2oDzgdfRI/vDGoyx9439G5EjAWvuXISv/NcAI7wtTcvIc5QTMAL3wks1iTF2rC+Y/+2H+KablqCLeWoEo/Qrdvn99Ybofibec6eAbjsgJg/fU7PlucKxxwwkj01tqC20xhgCvB0tpHgoLzcEvb6l8cUAnPIfmwBF/DlnEYwC/o1yiWaDwVbsSw7rYloYBbLrxx5jkqwcJIshO9DVV7VwMb/P7x9EFkIozxiXTtJl6qK1pUzoFiazYHBJc0Tw21U+iKGeW5ipmpDKW2OtsUhUoSw7/iY6WZ6VVPEPTJwhyROUVkqtytPKuvXrzFXXDc5xaPofCGYnaGM/sFA066Bbrw0LS8s4VACXIy+tci0LSxxy+79gcWrtAPh2DhyM7qUbTA1YHIS2A0b5A0wiwo3Ra4BnxNcx+pfJDqx1T8Jxr4uMAAAAAA"},{"top":33.32965334510929,"height":33.34069330978141,"width":3840,"heightPixels":3020,"src":"/projects/yongxin/screens/c1021f8fbe25641b.webp","phone":"/projects/yongxin/screens/4b2f8ef82e32eb74.webp","preview":"data:image/webp;base64,UklGRrAEAABXRUJQVlA4IKQEAADwHQCdASqoAIQAPvF4tFQppyUkIrQKYTAeCU3clQA7nPV5Z5nxp7cf+F/UD3MbbLzAedh6LN5O3n9+tuce1WYgD8HiTe4nLAfO2jM2RBLFVAr49n2pceVQlJYkljj25fl4uGtJ5Zs8lLxxbjQtRfjgE796mjLTmMiy7Qs/8KFPy7vEx6ZJ2ehR3vENlGlr5SUaaBqkwjeO9DRNnnmnKMvY6Rmme2JR+j3S/b8QECD2TjFX56w2hT/sclQ4BzGTKk7O3oSdd6ImiMEREqYq2dZctxt394eCuq4kDURAs+M/aaPozrUSNaXdUorTlnd3M4cQhG5jc7zDgAD+8XKdxccbMWol6Lxr832RYtbR2Qq97JTB3N7CAFodG9GyCM1mXcABeI/mHttinEfPgsnCwPtZCeDjsarvh5zTgrb9I9JeyNZMLU2MPD1ZXl46c/+gzvUs1hDkJsqCREuVX0urTdNNBAAnDOXF+upCnGgrCzANO5qLG/j3+QWsozMO0KKmcTpCN2fkBdIIa9qVMj1VYOEAbqf52bILa1hbT9ncBWe7+Ucv3Pv6g5P6VIJLw2yuXBo6/bUVc20uSlZsE02W526oaON+8XKlhmvfhjjja9dkRuyFh9AZaBqODptuTK99nhiBN3k+Bdb0YgGV/0hNcPC5Y/OgsLRJzmAIA5oQbQnFRnPvtsgnrenGI9n4NNL7HDwDyXfDwLb7grh+vz8AY9lbfkof7+uMEO+sw8yC/DNECVhE92Ir8hkvKoAk2mh1jERHEcgAw+mSSdeujDkncTjEumzw8z3V+QWWbRbDzDumy84khqq83nQ4IkArffKHeq/9nS38vJmN/VxL90YTALqwhIz2KHLXQgg1Kh7vFTgOfsOwe5Aj0wKftIXJKZH9VtVECZqi/mYecV/4tGQ3F20mDmig3Wz2M0vVIJnVqNqUumhuzuMDTTdAyWPypznBOdJX6oPs1/gQQmiple/tXLAVVau1jLQmCMOgpQgiUGR8KmBt7TGSkqRPFyUIWdexvoC5TkeGQD36+EcMAPFUDBtYmZNsy0XdPvrqRFPDa+f/Nt06RZFZxx4NsJDWZB1dwX9YDbnJZlMaOtii6fYJ43Ez0wuQX06whtMvzj4BnVajZxDOS4g0o6rSkAy6akFbkFfgAksfxP46ipYjAUF3t9Q/DtIaMApsjlJ+Pwj1ua0dJiK8A0nB/eF29XjiTfrnp+ntxAwPZTQ1T5Hs8QqHNJwTpyOczRf4rWeL9cXowVt6Z0eaOY6wa+p3SThvXAOctI9p3N/2QRUfg0ZPCs9zissQzJG0eEKy3YzsM8qIH/KIe6MKlWUm/TwxL7BLfnLzxkh3VhKML3OrNXnq1Cx4Cm5y+W2+fWssAd0JMNAf5mIAeelDMLCzykCbMGEXI9IlVcT5XFMYHi/zflDoVNqpuJ8jkCrQlcwM/zXHk+LdrA6W0S95Yu/C6/6g1ne9gs1R6DADxhCHuDNw+sb8pto+gF0Aka5d3AmbrQVEn9Pv6/8//Y+c6LSz8tnouifvgRnmFxCZG/1Wv83LRZXICpi1Gg7B75UOnOa0eFoV1nWsgRm3zAAAAAA="},{"top":66.67034665489071,"height":33.32965334510929,"width":3840,"heightPixels":3019,"src":"/projects/yongxin/screens/1c41a6d551e8a38f.webp","phone":"/projects/yongxin/screens/a79bf925a065c341.webp","preview":"data:image/webp;base64,UklGRvIEAABXRUJQVlA4IOYEAAAQGQCdASqoAIQAPvF4tFUppySjIbZqITAeCWcnABV3djiU7d7nmdM5p2Np/XBf/f5DtobIaQnGz3jWD/8T6TYukSYs3iHSWj6spl+WayZCHjlzba2tasyMhL6V2enQkM96YV0gxeF5LZfhi9cgnSFWs+IcRqSe3Y0QjK0kjC94OiBAMFobfHRKB5HxUCM1nwWR4sxJK1kte5OwBOW6H97mKTq/gSVhhFjpEju52iYEkDd3lu9BHbP0a0NxSkC+eWb59nsA29AurICJK7K6VfS8QAD+8YVtGdNmRuSkTOBFy3ic4PoxfZFvh42LyoMvJCfo3Pe+J3+z2eBVut/UcRUVLJoEtO4oLl1QDSZsbhzoO8UxiJjTtqpQRjN+pGpemcg4V/MBtDAQdONzCOHlBhcoQuew9nRWh/MoGmWN1ZWL+zTupNtgFFwimU1jR8idJ+vEp9AvdynZIB9Ig+ppZ8f606ITnNa3HvnwizfEm736XYtcDT4rpA0Mrs1pslthsMCNOLylyuhq29cW4eh6M4lJxpZDc3I0mODvhKfSnaYuVzJpDSFCp+iDwqclA02g+KSXG4YlvZ2epJWPk9cBiA/qbYhVol1CoP+z7OPaShaR92Lp+Bb4NlHZltA34L+v5RhmAImbQ8I6tTqb7DBonZhhk6tUvHqNUoMzFaYBhuN6nZME56TzDhwP7LftY3g3A19QHHpdj8Y1E5lbYKRSDOJoRY6sVECKufEM+/wl8+n5UH2CQ3NZqCCyDBfrnCAsUkgr15R6zth9n8Ym0NKYQmKOJtGxxJWO4dPqHtHYVCgRgIsg3qNddmturNXt+8fzrKcidu+B0wkSPwnCTIJNs7Muv+0HG3oACGVDJEF4lssjTAWBmomxNlive/JIoa9w6+niJBpx6DXeDVLJCnW1qhW0+jfZrQnFVd0XPTRQvGQgpZejznMwRUWKauEE7NCr7jM9lvhm9MAwzhxEMi15j4rvioZh90KEb+HblI2Uo5hZTSduVWWWTZo8TCFOGo3f6WundkUY7P8EgIahhpmMMSbfwnriPNCrMMC+7HJDFQH8XUApM03enjYvJ2dB1vlfGyDlHpDCmDYKAC0cJmDAwpGN1xhA5WiF9uBnELg6SVrn40HbjnFUY0hL+zXMHqBiX50EDi5wuO3AFouNmGoUMusy3YXaMBbSC1TQTHbPHivzD0WoILJs3yFz7O30z2eiCX6uZjjG1AUvipkgxRkVPagmMQiQKZLse2kZ82SY2Ou5MmUX8A3xkZg7EPo536JRAvz8M3AK9EJBNB+1GXo7XXcvqR6p9wqvZQZDLCt/zpFoHoAtP312BVYdGZRCN9Juz8nwDkw2PZkHm46mGmbIvBYQeLOuNRa1WpfCsIdlAlc2ThlCVWQK6dkCG1sXBZM1mPwnwqucmqOm85/o1r0SUDAyR5gZp5WL8lu1MO9Yc+uyWd20F2lfGUsIxAGGpNARhbSfte6jZEnjsj+qDl5fcMAbaby5MuWavzdemscva98GhbsHvvQWueOMSJMVsOV/njugpmSjv/2uJ1sfuzaWb8XnKUTZeNv0dx913M+a5gCmrQAORy2CvyYkEKfIkH7EvF6vhrAkQd5VeJf1VKVGsrua73Dcpj3A1BoNkZeGypSFFJwGo/EoCkqhSEExDsOFwKIyZ0DIgAA="}],"08-evolving-design-system":[{"top":0.0,"height":25.0,"width":3840,"heightPixels":3383,"src":"/projects/yongxin/screens/12df560265f5e6c2.webp","phone":"/projects/yongxin/screens/e5b6ea0b64b37e6b.webp","preview":"data:image/webp;base64,UklGRkACAABXRUJQVlA4IDQCAABQEwCdASqoAJQAPvF4slMpp6SipjVZsTAeCWludF8NCSLwnSLNzhe0T8Rxb+ApVJ3roKJaCeqvJIYmze7WCAjxlaslXV3yGDKW37PsXCbGNCaCAsA3shbJOylqD7CHPxhlYoERap3x1MhM28t3O2Jr2WvffNMrEfabjFW2D0DJHBx1QUfJKRtAWHjjjQOOJ5VcWAOOJu2PzHFpVVmn2oW0qpAAAP7weMNGvxSS73Vu/g8jmuDABIknr7QN6CXLNKAZVvczVkziBW/olEWPfjx4GwDYYDt/XbXc9Fg1syfoXxEmQgObdLcCyQDlgmlWgFvRGfA0+Gl9JjvKzWJjFITKuRStuQodxrttcxv11K+6IT2IqLBNiMY/pibshJW3MW6/7XG0b78vCRSC1aSnU6kd3mOmEeLC/Uo+nNsOqwUlw0tJD2xNzg2nH/D8kAmOzqqqctRgIoIgFX0cdO7tR4IMB2KWGAuyloEBGBPucRGUjIsqcu2jJDok2gDU62jNlilBzdKltPaoT+eGXrD/Ulu8WLq9WSWEmg+5wL3DweCgxe4eBLf1/2Ujy35KDffURjrdEAOqgLhgR2FV+Z6kfI86i4najSI5TQ6EBN1eeA5zvuKAPzB56oLOivTNwvG+eze2MXDW8OtwWhSOjxjPTQzLE5B7UK+crhARoFZQog6XCZ1UfWU7p1cFGhOGOG1THOvIxF27A1O5GQMULZoLyM0eAiCUEMAAZ7gAJFgAk8AIMIAAAAA="},{"top":25.0,"height":25.0,"width":3840,"heightPixels":3383,"src":"/projects/yongxin/screens/783110e3e19e8c5b.webp","phone":"/projects/yongxin/screens/d7fba018844a15cb.webp","preview":"data:image/webp;base64,UklGRgYBAABXRUJQVlA4IPoAAADQCwCdASqoAJQAPvF4uVYppyWkoZZoOTAeCWlu4W/Q3YB0GvIDN+KzL3q9j0k8NVk98HoSPlxSYSvHS4C62X5BcX9+q5QMlwF4Yf8PL7r3KiXWZgWI37q9kIgM+Rw8vL06fC4XOWKIAP78lgSZlTncnxwNZJK6BjoB5VY6xkgdVRO/SOfReAQWXSg9pbyeVlrYEWkmDQi9xjmOHHjtzVdIYi9ivqe0Ew1leJGjGjThE5AaLUS4XpSuoTKYoVkjVUqhUWbJy5uwzpIq37v0/JOL8GvSh41uBavFWWHFtKoHDdEDdxUQMzAIMtyRy8wRtJyOmx8RS6ZG1QAA"},{"top":50.0,"height":25.0,"width":3840,"heightPixels":3383,"src":"/projects/yongxin/screens/e86c04eef5e61a13.webp","phone":"/projects/yongxin/screens/3214f63069d6933d.webp","preview":"data:image/webp;base64,UklGRiABAABXRUJQVlA4IBQBAACwDQCdASqoAJQAPvF4uFWppyWkoZZoeTAeCWlu4W8g9fO4BAyp3kLGwyQVPUqtqtIuv7z5eGIw1A/719JtZ4zLVtakbZuWDZ2oU74dy8ek4V2qYlgC3MWFuVuazH/oCMvbRhvCWAPaebt5EsAW5VwxZXcRbyQAAP78Wb8RY4C4TcizWwq9lS9aOo1u6OjhOWATX4xlQQt+Wrq2ovKaRPjC9wq8g9cQ/2MoOIKOJ9qRtH4NwKlhNrKFUmER5glUEJBu9+HA6uCenSLRaNJA7d0TfAn5dW0Fb54HA7k9urUuSlYCGlMOQSzPjjJ4hAwGgoMuqWALwEFUHixOhBLpgIZxjNmBEW8VCMuJh1QuGiNB84vAAAA="},{"top":75.0,"height":25.0,"width":3840,"heightPixels":3383,"src":"/projects/yongxin/screens/3b4d913dec979c1c.webp","phone":"/projects/yongxin/screens/61444ed33ef88d00.webp","preview":"data:image/webp;base64,UklGRlYFAABXRUJQVlA4IEoFAADwIQCdASqoAJQAPvF0sVSppqQjI5K6mTAeCWcnABVreIfb8QTgDCe89VpkFOotf0M7mjsrwF8Anlb85x7Mx1WuPI+BP+K9J4g49bU/h32fezY7W/0oDfpxH8amaJsG8Y7u5qAtx/0IpSZUgJY7UDNlDnqnLOE21MZrG436E54/3I3AGc6xOQE5k+wQuDPXGoARQkYz/INkyMdPmd0W4FgkOvw8zy+FaVPQEjAb6AsejoXABSNWKr5XxXPwwk7Dv2regK+XtpifkzxCSFJr48jx+UKmItgjwuoTf2vYGpqy/Qeis0dT961mfT7QAf9v8A6+RPkFRn0XpLgiGsv/PN94h2tQgZrsKSOMP66BIgBJGZrlGUrfZWAAAP7x/11sii9qPu7mKVf7h+TWx8WC5OSKF9lcsbVMXCgtc9XTiYZPWjnOlxyWNIk7dkWhYvhLg+5v//1id3svUA2cKsqB6awe33QGF1M0qpKLz5CmAsdLdlz+nNR/x55fQlJ7URH8/NeYmxJGqiKWQ8FcBbY3oGfUuy5rsf72MveEsgIEoglJQlVozFmozyfaKQCtC0zNXXOBspsbkZvS3khjyqZcpLEXIxIWeXFTXJByCmFplsaATMDlrSuPjYv4Dnz5iWfIWLbqxUBGiAC8ajJVmGLKRYPz+RKb6YMnFdOeTr/z8HqvWUZwBMpzf4meDBk/5zFvPZ/7BDNjDa77JO0Txr3FfcZZHB/6421v5JZNmYogTZknEdjezvVADku5N4Ec347elMTH2XSbBfHuRUFeoNtztRCbyMIWHykWaRawpt6dP4ACADe2ka1uDTYg+THBuEcr/A+jazMH+eyxCpdx1g1KrYg5knvStgUSGE0gv1DOTHH8fbWMoBMLuGwc3D2A1nrKJqKwKXuk9lxfmivDGRE+TKuX3BHORD/D3IudDSkVVNhG9W+ZCs/CjK3HSb/sG0EBuo3cEGp0zhOlwEmpt03V3cj7nfUL8voj83HhWx6e5LbVqG4vFQO59ZWCqKMiymxrtc+/IgsO1D/fjne9EW2J8SVGMyVBdAudk2RxF7WUwSAAuKvOdWNj+b7oLbAceT98rXw+RIinimpuLAnKmW2gu3PwgmaE9G/sJFL07KSe7hLRWvfXDyNxd/Zi3kQdYyq1fZuSTF0/g4/3/ryX62kAzV715DTzECvNS1SS+cL/2Q4vSxYGSs4ZDGzzKMHxl9vdzCxb4QqfpWg2Ir4NnquyAovrMGdC3sUe67SHqqqaPT//fLnjoCrilRyAadIz1JWtYwoP6RTY1ySN83yRbL3G0bVUZVLOmO3ryNwcqTnvnFXQHAPwsu7Mx4j50/rQqEqskBDrlW+eN6HuBw2achUpeScX9kfksGz0JNlPzwHTdU+C+7oSgaVM5sKG4KcvtDrwamynJkmepVEkmBpGu+DY9WeSijBctdu8J7l/Rq9BCpGB85S7puZFd+ys3MwVWiqlSuZTOHhz5yxypvAYWZk6W5x5kISPglxnSHBw73gCK4g94TcywbAr8aRHytIRL3JmMN/jwCrfVFPEDwzHCNbvBY9wBjNKKFao1aT+f6LLjZiSGfwxCs/tOk3FdFZnJyRVKx/SsDY6a3M2a7ww72yVPaBiTsnF+zP+7RH7nFLAv1shfsUju/z9cJsjYk3nNf47jqy+2LAIdvvGN+E3HJA8M3yIRPRyhNZNH40fOOT0FhmD2fxHV+nmM8posVTw3DZR0uuHvWD5SCbaqueEV5t+/ANmVsZEIfJkyDCGHGULyNSXiTV6ngBxfYkmOYM/R5ZeeBzOE6oJsgAAAAAA"}],"09-design-enablement":[{"top":0.0,"height":100.0,"width":3840,"heightPixels":2160,"src":"/projects/yongxin/screens/7aa13e3903e9e89d.webp","phone":"/projects/yongxin/screens/146ea73e0e0f7fa6.webp","preview":"data:image/webp;base64,UklGRlgDAABXRUJQVlA4IEwDAADwEgCdASqoAF4APvFwslSppaUoonM7ATAeCWUnAtgBga55j6Q+o5YD4XzR+put536qgHRrIvjMHm0/dQtkZU2WcL/HVeCGtq0kYGegBlWyAHJKAdVFA6L1j4VkQ4Dis9e+ERGi4Aosg0VYL6WPZOkyrqzvnZYIi6+u54/q5ehFqm/EB92iYDojogeipn60UTgX54p4W+vl5OWOtm4fhiYAAP7sNZH//+N4/uU/xTwd/8b/Vr5MHGMyimK2xFXftdsYOeDzv1F5hGy06yF0a57CPa/AgX4CG2aNLy4ufJqkL+QguoEK0ghaWOeRwvF2qi2ob39IszKjRXH6D0fIartPlUXBPMxusG/3KzNwioHpXhAZpXdLV4OCUINwu5GLHfYBwEygKGL376d6cegul/Qigfaq+UMxcYFALsX4+HmRgeNuZlrmDB8AqI9QZMpL9Fbwkh2Yk2ACDsNx9Qqzy3y0+EPo+7aImI9vt2Ieo4kfns3HmOqGh6AdohYX27BghugRW7FotdEKLI44xZ4vfXOom1aRF9jUbTX/6XO7PHGwEf/SQo1CW4TK0Aa2aHJRJn9unRMqDqPvbyhndgyDBs3TLCCKgLWHVZs4HdUfakwLT921JXZmg/k3csXiuXuS4XhavxhqXpeTEwp/YlhnZV6HbGJ/A6DSlywdzNPM9q+H3iA+e40W4HljCeMzJ9/kMwcL1Wuys+AD238jz6eQYq/AeTVknTvm+k/cYcI/rpWk0CMOHfMW2K2vfPSWlY/Os1iKbIQl4InSQz8Pcn91ETIpkDEQC911r/g/el6F0SM+0m7RA4iwHO+Fs4YHkvu+N5HlfAnGzty5Dj036Ln7Bi476Uej9/eCUIUN0IGLWCGfsIB7JNAQTIFior5njRS1d/yxvJrFFlkqn34ONfbRSvacXm/7OLSwSByr4ivVVbUgHmvXYG3e5hv0jdwdPAm93qCq+mZsbyLKNK1OEj5T1r1rQL2Kpd/vU9+YDAXt/hnkXRE+89jF/eqDH2QMB+dVKS5bBHfGH69acSm4O8e4v1UnTKmEUbQQCIG7oZlZpAaWUTcfoa0e2sQSb+rk7I/QR0ePgbGqo1JhYEXYTTARfAnAAZeUOSc+a4SmAAAA"}],"10-design-value":[{"top":0.0,"height":100.0,"width":3840,"heightPixels":2160,"src":"/projects/yongxin/screens/aa61149fdf178a81.webp","phone":"/projects/yongxin/screens/3f9ed223ebe03c14.webp","preview":"data:image/webp;base64,UklGRvIBAABXRUJQVlA4IOYBAADwDgCdASqoAF4APvF4uFSpp6WopHcYaTAeCWlu40ACX0f1lwsszSU+5tkZ/E70ATw/kGuu0eORQQS1u47Imrnc+NlxxL8vGqWOtgWM71t+QfSRiS6sNaE7MjU79cSTNsRw4+pOdD1QaXUjJAiU3rEGNWGkOptq46zbgtpdmemr4AD+8KYrGJZxZvNNuztbgvrw9KVyaBgmxUgNOFQbJgxQbfQ5XosfNoaeVw7fp2KZNDvZWC4ZJpWunpDnsMrxh8v3+CXt5/jcPAmxQaeum5im0S6TYsewwniM6OUKPH2qAEhQc4/TwmUJ3UE5PjV8XYQGHbVX2QahNC+y73zrfDbJNn16ZvWmqMESrjIpeMo2U3v/EOQF7pNhV6T3MM/EfGzhqIShdPfkXVMyeD6Sl7pvxubu2JZQ/qbLJWqg77ZT1HzonHUV7F1cNAQKbRD2a95T++nLeVdmb5hz3CtlYlO73NkGQHMxMvsAn8MBhxpffplw1SmuRTANkQoFL2P0eB7gDGDdj7XESZN5R+fEW/IUWaYynQjU5FMsLmKefw4jIzwgERkj+zDJde8+a1yG29WxLAAAYl7DSYsBJY2+pGh2yjUSA0Xko0ANdpbmKbM90cCXLET3m5l5DbiAOeAA0Ly7qZZMAAA="}],"design-proposal":[{"top":0.0,"height":100.0,"width":3840,"heightPixels":3548,"src":"/projects/yongxin/screens/37aca27f114f9802.webp","phone":"/projects/yongxin/screens/8d16954a7a3a024a.webp","preview":"data:image/webp;base64,UklGRtgGAABXRUJQVlA4IMwGAABwJACdASqoAJsAPvFmr1KppSSjqNTbMTAeCWJudFw8tf5UXNgF/YdyL1Q7bbzAedt5y/pgek16n289/4BxVo6O709B/rvQD63a1NhFUcfCa25j3J3CWLq0qGYs9NITr+DTRSWuFyJgxVgDxts8wXbKY3JnHw4flVmcC3c0kBsm+PzTBYH2qXXRtppZ9DGy9AH/rUQoGjggxMx6ZZOKH42LAAr7LVTywpvtVVWyHVvatlD1q8kDmQNYXNtD01vSMeJwAKxsIyeJk3DT1vd4g6KmCS/NP4D7z1rf/yH6CMZ8wtG6CqZhha4KMdFk2QAyxRCSb3tCr0mnGqrmAGYGdGydQfVayOjQSb/AJDQpwInwXXz9HzdTnfMRFth3Vbfjikx6unY9Vl/GavyA04AA/stNnDRANJEbrQpv2wz7R7EakBf/8aB/b0keE/0Jdfn/wN8mWf3iRCP0xNKfCYLjDCawETZfN+tNFU0yHVzPwKaUq9BbTR1LrVGVAnvMWcSeDq/RagaD7c776dxGOl0TTkPH+9Bum5Rk6t70h6igYlgYHIbHuA1xzYPTrpULl+zjlWgUh1XouGtBwOL2Snn7jr4j8QnyfTeJkd2Xd6y3FGs/13m2kPJUPBOESdXf0XkoBRnGw11teWcUDcKj52VAR8i2M76cTqcgmd6c9j3LTfYZJKRtorF1nsZFZO9CigaRVQAEG8upjDAsqk/MokZwUW/ilU/SKvxtpNx2mh5eJ5INv7ydpTqefTc1AP+twURF9ciJ/nr4dbsFDhEzMArlQzNeSmtETWSGo886q8npZT7JzuT2FcZoZ2Fu08CDqxtUl7YFViiYGa9w5KX2mH4MIsA50SZvs2UMELavViPPWLFy8ygUoShjrinf6RIsXDU+dgqfO1xv97nhUmMbjsyKpjf3KniNE4GjFESpIeaTXizBCte84BCpLDrEcaFDMpGzdYc0asVQjBLcjYRvRa4Gx7zYaGSxR1IW9LGaS6Ff+54UO/0UKXWiJ5nYs3tft9Ek+HLZ6rJON/LHTMnjURsRB0R2fQ8oQLU1dGsjN6S0RIpr+mFWwyeYBUKCbI8RNPWB/wsfeNcvXGcdEkhC7z0X6ZIg7VRRg2HVjPJdhRyOKqs7TQZqn7RUb8Txmx3QBAiiyl86oXk4ji4eE1KwQtCGc4jrzO5gdCOVLWJxipkbhQnVaLbuKfmWDwDVbGrLDLiWf/Z7dazOMkYA0CE6JosARw++MgZ/ytqWIost+xhihxpK2cUM8UoQ2vNGkAA0k/OPrYdBEzdm5NFECauBfwWfbSkcFV8ABJBQPx9l9rjnn6llcDvH378913Ee9xC53J5iGXkLqqZx36T5+jNKw/+kXS9GgSmPMdyD2GnWhuFJ89+Wr+EdF/Gx5iHYaKm+XiCoJy7uZOvOws/yo6p8YUevzBAgKMaylQZmgFiGM/yUL/hhPyhLWUJ5MdahQuemzuya+zAHX5hQ8bfWy5NEz6aSVpNN+Bv9kixtlvh9CjBnGuDeFbjmL8FrdUXab2TKKsiCOMYmF6opxbwDlDk9GhNxTCAiWMmtXqFnoakiNxLenL28yiWDYcVLKhy9XHtgvTNqh6PQ3F+W8AS9qnjYo08VHOnBvPlrMzXa8AdJ9SNe681Y8n/kRzVUyQrsyWVHHA87F6Kw6Vzjs6QuEJaB3aU60fJT9cypt1al1tFBowuO45Koc7UNiYVR5RkEGkxCcVI9OCFucSgFTZyl1wGWCw2FmJJ7pwEOOrgGYR7trTAVvGnEfKLoIAliBln/Atwk/htU/WBSC5WMPOtb7LVDYPXhlEwRDZKY/Mhup1YFJglp2e3IiTT4C7iDDBCFv7U6KsSer2b7q2U8zIYyzCwt1T9Fp8ngiVobWm99vAl1mV67PgcG8Uh97Ld152YMOG6EVpuNcid4QL4z5aV/ZJEXMa+HV0GpNdWKJRf5Wk3mnXgVcdZDe4MKAtjAD5OkNHJ+yG29Mte5adTNREdNP6/bMLvY+cLsg48olmIHlqPmhGcZSp9t9wKZby5tkweMOBANvDAOwADJe2RvGyjUdauIUENOeNs/ogjgI0IaUZbFVgZf1hczR/XRqPL1/NDA2RadUjfW9JJW168ckfschkbMX8qpzco5246CfZEwx+dWyCe5TIsItk/YHHl5fYfAo85lrahKgDoHl3zOXd4pzfBK7dQ0y8W7nvq69H4BuUXoxjlc9/eQ8Lj2JFng0gz5irH99CKlF/LZutZ2E0QxYIUOAQh8bB14y7/dqpTwrD+PN5azAnz/naJk8vT1t+ghTjcrjObkDlHlmMQWnS4sDH8l0AA="}],"11-homepage-problem-insights":[{"top":0.0,"height":100.0,"width":3840,"heightPixels":4696,"src":"/projects/yongxin/screens/739d043013198937.webp","phone":"/projects/yongxin/screens/ad8dc5ea97140875.webp","preview":"data:image/webp;base64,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"}],"12-homepage-core-solutions":[{"top":0.0,"height":100.0,"width":3840,"heightPixels":2894,"src":"/projects/yongxin/screens/cc787d81afd74304.webp","phone":"/projects/yongxin/screens/b31f03128884cedd.webp","preview":"data:image/webp;base64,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"}],"13-search-list-problem-insights":[{"top":0.0,"height":100.0,"width":3840,"heightPixels":3572,"src":"/projects/yongxin/screens/26996f17b5bf8359.webp","phone":"/projects/yongxin/screens/b30c0fc7ad250422.webp","preview":"data:image/webp;base64,UklGRpoFAABXRUJQVlA4II4FAAAQHwCdASqoAJwAPvFyslOppqSipZDaoTAeCWczcBNavKTWNfXsnnpH0j9Y9ivszmoNy+przl8E9KU0P/diMsLKmeZ0UWeUE1iULIul2n6qrgZcJCMc2JCsOzV7xxZlgWrBIGQZDfBEEH2lopWQPlXBg234SKouP3+bVtdwNI5yY/RfFkgHLIAvoNVLm0xKQGL5HdHAlAGu9MA4TRq6sjjG35MTWYIl0r/xHEfnQ+Q4K7r3VUb/WzgQoGDPh4ls0VgEg2G6AWWZ6UkPPwUW8INUx99ldbioqYEVrYG1aHseUwwDE7UIQtvgTO9AKjdSV78yz1e2ZrPWeoZLe7Jv8vFyAAD+8f9fS9tpQby6sFOHYcMdbbre49sqDGaZbL7dPgAjruN/bQstlU2byzkh/WU+ZrrGxGQk/zhp73C34kC/5r7YZ0WVh8K+dAaXNEMM/r2PhpptIHovt9gRsxLzvUJZMOyVdDjwLSLV1I154gbypsLoVsIr1hzje9OS0GcuxKYkhpJqy2/lrvYNW7UF5ZGgh7ez0f9KSPvWpdf+XPJ/WKTMikgMWh2KGUvASyiQVp1BxBTOy6PLDuoWnZnne1+lXeD/ONVOSCo9Mu9U6Tv4hfDf3ccgORFdtJAA8SPdEiMnRuIls7ofYqWIMFpxaiKmP4ldqXFTaPKOeK7fi+5MFzzyxf9w1rxR8elk8TAE1YDHQZiT67PCeYnWMLHQhqdhTFOEuBVdlMZLbiWQWzWpPiXlUyk7PibJDeZwAIX9zU1ug3uvQ2D3SR0HRF+zq5YnbaMLqnbwY2AiviqQwgwa7x+IcJ59MNo732ad2n0YdTBy6XD6TaJ0/itxQULC5dXnn0eAKEasuWGVqB/dZ2o9w0xuoqTT4AKfMj62jBxW2QWQC0kzgG00yO4cZmTxXAD2aacUBW6y8Z9OsTjJbR0cGkVlJ5CkU5hZ/QAONSts0/qVU3RPY2vRZDURlyuLQ4aU/1Kv49B9ks/xxBC4l+M8EhY+eCcAhVLfjLuV7ztHt+E1o7ZmF+VlB0pLb8iu8uDlG7reqNrpbwDzHjxosFUlgFN40DR8+hPkIGfg0INoUfEVS7RwRg5NJwqHrLLJhXIQwRSpw/fN7IuMQHF80RZaXQrHQKifMw9XAyw9rhhvlVl6tFyeE2RLcqtSpVC9dPYsSgPgUQ5bDdvtjccw/PbH2k5js+RTgXkQGbfM+KwmhYvHTVlh7crF8S5os4FqfoVGhmwUStUV7bEmkFQizfaTxzc9UsXHg3sDVs2wQnZJkC811yG2bz3W9WunhTv2adETr3D+NWxwLRFFILibJbTZELFTsOGRxaS6qpRP/0lkrmgLKschD487xk3KLvciP2UeGBrWvH/rERtQPrsUvYuht5tEk7cIQSC+8gJPwufe3K+g17ytEy+U8Zdu42whwYU4qJgNbvVrED+bPG0DJXM1AjcNoMwqo8KUezCht7CJLDeP0TbztG771F6a5Y1fptiRrB/sgWNvuyWiI9+nGK+FQYdFWnnvbQZd4lpuGlvZAXbw4GwcF5R60ZRTZTb/wIsWhjjHdtwZWiaqjFHzZgFH8Yh5S3zXpDJr+iFnZJnt8iRu3/fxqVR5y4fgdxrAx0MhGbxgakbpvxHbwENPuh+4bKlNCMtkvv5NykXru/bbBwy1YuQDf56n3L0BdvMOaGrDPV2zc0tihuOeb05aNkuP714bIy140MMRiPvVV9XRJa48J1R2OvbAAhJQIfNGoD/N0O6XxSmsrMnL7vAljRv8WkAUJGQIf+QIYKOzBnVL48Oh/2I1JQojn7VuLE6kdNIYbACp2TUtAOvllFlx/irllWEFZ+HYoha9Sp+BMFP7A32dJqvfEuJeUApFaeNV3TEpwsS/AjgqAIHjozQAAAA="}],"14-search-list-core-solutions":[{"top":0.0,"height":100.0,"width":3840,"heightPixels":5520,"src":"/projects/yongxin/screens/46dc7764c1f424eb.webp","phone":"/projects/yongxin/screens/654700eba07b848f.webp","preview":"data:image/webp;base64,UklGRpoEAABXRUJQVlA4II4EAAAQIwCdASqoAPIAPvF0sVMppqUkJhZJ2TAeCWlu17Hz1PRLqS4XxDgl7e1wcxKZqyu/wx/kwONrl0vkNz9ytToRQqSenjGRsUaocAfYgPKZZNLfsQVsL4RqwMXxatzo++rCBniEf3qbxFKWY1wrcpuAh/7hATCj1ZWCRPH3mBv0GUQc/24IYO0M6g708wMjauFk6ykKZ22o6VU0KXGvgcwugXLl8jE1ccV2KWtZR/UJMWX9IlRiLlMc33C6jMR4rvaR9fyp8H6KuuAcP8HsnK1ZNRJlTzZk98jJXaUYNI2xFT9OQMiDtDgIMR9gcpyMSLz+I1VYvX6eIq6U5IgF6/TxFV5bDN+cNuqryfLqRAL1+niKry2GU8QM3r9PEVnqfLOAAP7xwXb93Y+iEmqiixm7W1xP3aLcn65RnbWvnP4ibR8Mori3tP7z7g55PBUm136IyWQADmeFW7E5YRxGFguQUHy6SV7lZkB9Zq2oN08Ru11Qt8pdAS1UU4lVNmw8BvDtiNYTcbTq5eorj30DSA+QSOSJdvfxv/SVPmCwLHYt3xryCCwIfAM39lqEHhEp0d0m19DsiEokEhFn3zPzmAY72Es3bncHiv5k4gqmsM4GzcOn23EpujHZFrFyIf3GGY1km3xNQNlHNqLiwwVRxIsypjBjbVfabF5lsn0xFSygNv7tw2DQ/2C2TJO06TLAdZUUqlRdxIkOUTNDqSsILbu/BWSBGiiJ5cLna2h1W9TSuF0JWLLqPDOCEn0Udswi/saWW4KCbVQMaL65pt/pwK0n5xez7JajzoRoCrSIXhcQ2JedtSCLQBga9bxxPWCEYoSKL2Bm6P3Oe5i7r2znYBUvHUI/Gyg2jFuxMXpTwbC6rILyYSMkBxrMxFExmVr9OLnChnnfklxAkBmGBZl8VU3S8JFUs47SP6g08QhJpbgA8+/c3AscO6ZPwcGxFuuUzG3ftGGjw5fnpSp1iYVC3g29IoOcpY1MwTWM6kJcyEoFzZvtdHozCqnsORaBsvxQ27PzYgEhI9UIDOdeLKRJZd1bibsWpxr1LJDhr22koFIP0bbsmqBPosNO2zwXEW65movjz6FhslPoRhK7GHt8Ah8NsEm7sdHEH5EjR1tn4wXi4iEVSpAMhktmCTPdW9L3wWiCwFdXkgZwdq19kO1LkorhU/a0BW8zZDiAjVy8NLTk34UMrT2B6YkJKM0eKvQDRXg+HtFvzcT9nOvnMX8LOIxNUtNU8XMlwKUXsNypqfn1vbwARol4/OPz+k8JvkhqRh6nXmmOEQaK7y+LNb/exr1RXdIJsPAAVDVz5AhNtBHBD/6dWdcSxtS9lTs60N9de5aoUuzsAhtsqRxTbJNv5ALAaViVXOnpLvO764DhqUl4yWD1YoaU1LdH3q4BpbN0CkHTs5mjYSC3LK/10G6b8t2bvwXhJyxPsj22nNOgLTYwmB6Nqkc6kulG9nN1f+k0hP44UUzMs4Ee/TuJqIX+BS7vF+FDuUw0bqWg61mWVkfUybaZFoZQjxAAA2FICUXCAADYUiGAqnSJUEmuEAAAAA=="}],"15-approval-problem-insights":[{"top":0.0,"height":100.0,"width":3840,"heightPixels":3980,"src":"/projects/yongxin/screens/f9b5ae8cf8da5234.webp","phone":"/projects/yongxin/screens/ab57a529c6043321.webp","preview":"data:image/webp;base64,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"}],"approval-flow-showcase":[{"top":0.0,"height":100.0,"width":3840,"heightPixels":4092,"src":"/projects/yongxin/screens/ce65244c1137008d.webp","phone":"/projects/yongxin/screens/76e9f741d0107aa5.webp","preview":"data:image/webp;base64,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"}],"16-approval-core-solutions":[{"top":0.0,"height":100.0,"width":3840,"heightPixels":2458,"src":"/projects/yongxin/screens/473eb40de5d0917f.webp","phone":"/projects/yongxin/screens/3501c9d054c8751e.webp","preview":"data:image/webp;base64,UklGRnYEAABXRUJQVlA4IGoEAAAQHQCdASqoAGwAPvFwrE+ppyQjK7bbGTAeCWMA0bkbti+9RiFtcPQjtvOfU8+Pph2+WlZetLwjcV/0OJ1nmO2RHbZnqNI88B40LTz3V4hI/TlbGxHkI1BnTLzO7O1EXLWt8ZoUPLQZ1WD5QJiQR3wAGq1zAqOxxqTfgaUKfmUhWTtre1VrGUxNefuC0TTPDBvlw3pgcvXDXGu3VORMYEu/bOqTV0qU/pebKK5klGdyka1r+yGk/Zyw7XkKDzhA+02Lb/1DW2R884AcstSLdtCO83RkPsBVwtnb1KGAzmJ37Bj8rdCnnE00ao7gWkC9h7IAAP7m7lopf8EFbniCtK/Y17Ymg8410c/PkwR+Me0oLL40HzOEzt9rVkrXrbjF0TBv+/OjwUy82I9xHEEK18stXPMOsZZgxg3BT0gKIOuoALfVQzNFwky0xdVdZIT53CIkH2PUN0k8xIJTjtPEIKkh+RtSvICVq2eLVN1t9+UhimEwhIfp3fryLmRQJXeiZZe2us8glJFsNpQXTApv1BFX21qGWPSnLXeOU2y9p/n0PyL2lV2k3O6DQMQHAg4C2zlsV/+VhR7GOpYJwHPwuk61XeJK4VGruK41ZvQV1WgcpWYVpUFNmv702f4xnJRUIOH9T3XfexhPDAIXZR7wImr0ijxLirR1SOwPBVEApBvl7Depx3j2ThsEPWHDIzbmzgH3qXezKWqft7G/ExxlcGM8bTTWA6fJ129UIhKa8KPTZOaS/PIE/AJveG4oL8lIxzNfog7FALvLKJHtv0/91rZnOWUToFXQVJqOi5YJNqRvQnlQJJadYxXHRyg2t28EzVRlP74MKzQovJbqyuiZKSN2ir/evaRJ7k+FG5FcEqqMA2yhtfEMJV1sKCR0CctD72LdsHmNCMfWrWv7AIMaSCf8D8TAHh/6oRJoLADRDEX41X3pmSkyarIwhVtytsBl5Wg6GkJRQ4JOy9LMHiVCRhHAlC8nN1tyTgf14zLSUOt3MUDiZIK+UoRE0u9Z6m5IhFc3rzzBa0+usTs21+CKWCjGuaIACC3tv130ESS36HL9lMTqPDUB1Xb36r1hx7tztgtLLgaqlOusO8vkWXl5D4eY1OGEOYFLCVBVZE75zwp0IzcVFElcDvEYSiZrj7ve0YMhLnu+4zUpJ7m12L8+26tol7Oal3AxsMcXHxYa997vUyCusyTI1eudgVd/bOvAcOyfZc+rGAWgETz256KGyUVFXjvM20HSqt5O9ME04PUCgNfXzXyyWxW63s6fDQ5rC5JCH2bmJ3oOk7pVjxSg8oTAG2s8wVC//5+AxfdpXEV/9xnTVVuhk0Cpfbap8kmaL05YcBZYJFw1zoWixSXh7vW3dBpBsVVubk8JozeussRQhHjf9ewVjGY+H/SIuMHigczGjeeYI8nPAaE1/Dq+B1S8lgGjsmOwHSc9BHQGV7LuyL/1+lwEp0z7bQ/QfUdspEjDcvnb28Ftq4TNWAHea9hV0BGtDIq/MAAAAA=="}],"18-0-project-documents":[{"top":0.0,"height":100.0,"width":1920,"heightPixels":1731,"src":"/projects/yongxin/screens/fa927aefba339277.webp","phone":"/projects/yongxin/screens/6101474f40ceaf1a.webp","preview":"data:image/webp;base64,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"}],"18-1-enterprise-dashboard":[{"top":0.0,"height":100.0,"width":1920,"heightPixels":1812,"src":"/projects/yongxin/screens/a3b53a418925e4a2.webp","phone":"/projects/yongxin/screens/757720098b99ae81.webp","preview":"data:image/webp;base64,UklGRuwEAABXRUJQVlA4IOAEAACQHACdASqoAJ8APvFssFOppSUkKDQJqTAeCWMA1ESed0WWneb0Abc/zAefBusW9besn/qMl/vLqmnku/kZf/YegH1c6Ee/Kjr5YBmmz5sVaakiDltePfEZHPA3GUqiA5uHZVPS3hCtWkyr83rdvhjVbr6oJHbVUNj545epQ2lYM7VpH+3/K6Nt3GZWA+7MpzdoVgHkPc36UhlfPglQqnAPUBorLZ/Rkm4OiufxrDyCnrMK1qZeAiBiG4p1bHVHVzOnF/T4oia9a1iAobgZdH+EAOc9q2xcyRtqHw7vQozYFhtQ6Yt5FxMouJcbhQAA/uuOX//EOfin+5Tgu/8b+DfJkUC/g1aCRYsG0L1AWwDQHxcHqfuwPWUCgxPR+ymsVk31g/A+JmAZ8m6yLCCns2B41f2l5HyYiuGsEty8ejcwoxMWZq5KimMPrIbfIYjjbygV8JtlemplhpxZ9kCvUFciu+arwyVMg6ydPLkTw6TvnvVj3+6B+JAhUP3Ucx6p2ZsJ0AWTfGEaZ38ALpTQNNAs75awceO/1mMtmHs/i3qA4j1SDi30D66UwQysfKZbgL5iIJalb5SH9YLEZ0Fdz//I+w7AdVS+uPg53kEDb+pBbOxiTSvKIEEe8gHItuOOzA9rm4JcBJhUtdu8x4lzz2vYplRqU8MoL33V8W3WMKXUe1OjbS2eaqdXhsBmK4eoertfFxiIjE6Ma/TnNnc1/tTJ+zJsVCykJmvq1WvqFGo3QfBzNzOIFYQJOrD6pcb8MUPXipAbiOURzaC9R0t31hnN3TdlWZol/rK0Fx3mBoXi73RXrsGX1pPhOQ/ZSE9PuzoHCRk0KzB70kAhNw68Jg6/sXrngY+L5FHm6aVLXu/8+7uSGl1MVFFcwRbOjYykOihZ+pDFaRaIJFJA8SQM8gpidghQKnPvC5+2a2uSpLJ3QH8fudRcUxn/XIRXvq4Sz7NwpXyoJMdkdG64rUcvW7Asy2649da4ZlghwYEqXrz6A+/6WvsqmJ5yrc/RZRYxHIBlJTJ6uQCbom0In9IdqN+qWI2+ReTZ6uFvciAxbRP1MGFtZhS7XUSN523k775aM9RFb1OSk52dwmwSCvm97kWC2+xT46dKJbbv/WAX8sagbcKQxhGPeqY8jsnb9yI6J36BEs6Xej2GDrpg9YVhPpccN9J9eMlKTzu6IRyDWeslaCDLQdln3NJdxqurQBECPwuREd9dKs0ZOu3yvjt7InSC0E6Xt0IP3qriBPSxbAnKfEIk4fOfZ/KnsT36j2dLdEQo9GZu4nMXzKqZqrxqD5ahILHj/oBK/bV9ktNH99YdYGSqGxiX6sJfqAi8wMmGdxqmrgLBYFGPgX/TsemH9pwp3J3jK0o1g7aUdvni9r8HlZ4NZTir9A+0KRgpYI7/74OrhAAAWNsUgYnEoaWX63pAtNmkDRJqBgaAAAC3iAIjQ3NP/qv6uALaKzeBmzdQNokK1ywUF6Rmg4a9GiNU6tkHvBfXLtSey5Mac/pJsDNywLUrS+fEk10JV5QF3uMVb8eJJcrAD13tGDVXPd/cH7FKy5EHCA54BfUWp03K/dKQ0zw4xvL8u7P3slAGRhJzEQPRqyLhOPgzOz9fDjt/gVsyKvZzxj+gC5t6usoUaVTMNh8BPfuL1nFEtScTMAA4cAA="}],"mobile-collaboration":[{"top":0.0,"height":100.0,"width":3840,"heightPixels":2394,"src":"/projects/yongxin/screens/d93e8d754bf17efc.webp","phone":"/projects/yongxin/screens/977a0a41f2260fd8.webp","preview":"data:image/webp;base64,UklGRqgDAABXRUJQVlA4IJwDAACwFgCdASqoAGkAPvFysVApp6UiqfdauTAeCWUA1GmgNuBz6r6a+oZW0Omtj5LG93+K3yBt62325waSgvibZyzEYIk669/p55lAvKnoJU7ehuqV9CHt+GyTBs5c4SxEagyDVATLZXN/Asw5JDlgtQsdq4w6Q8qysGBb39n5ZfQdbJWEdBEheTzYq/4jk3w53dEqamwKygs37lwnDhCFI1lrjsy8hynMAbhK3Z8aQU0MygovxNznu3I23fbaROhAAP7zaTot+XcwNbXf2EqjLlE9az+lx6d1VeYoM3rKvEB9yga12NR1l5Sy4YMrKikm8RmbAfn3bf3WWwJ3ef8asQPgH6fmZEiNiJykZjw0VG2wyp62PwELfwp6km4wBdSr+FPXBTOnH4U8AuGYw8O3w8GEglUZMx+lmf1Mg9M6Y5ctceVYOvabmtshH1xaT3rOkZ9pPcnlGdJ2UlR6WZ2dxzVf/iAr6Ho7UodaH2bXcwS7OFwVA1UzBxlzWcqxsDCND+22vzvp4I4lOyfXTALgHdWwXptQI3OpdPsF/oG9rQTDKP6o5ZAkw7wNbpKyHKzgedaUq7utxpiwBeieKRDViodvGvdeutpS+ihexrkXvOoUQraxIddwyx0i2VsSwuh03NNCfYnzIarJOUW4dMz7RtXKy063WzbkRKXPakCXJINitnsyB3uM7bCTZIvCpzE5Mt/A95cBsXva6RDgMXb/hsk+gB4HD62v0cKGu/K76AbgrxXgPsgEeOpcvFisAGd0Nh4EuwAu3lkDYurpdqCiJdL36shWArRzPjpEZncvt6vmhZ2XgxvnGMnvsFP+FOAHdWl33al+mWEqY9GJ+pFSfL3hRJT6sxkJCM0oTdp9mmljngJoT6M7wcMxU0gsFdY2X2arA5hjHUNBzaN/S+GzzY78hqFcxBHhRNopzhkVUgrqErdx3ef/UQMYDkEakw9ODIbH2mPKOnlOmcAqm16dEyiuKWIvQIMWHTvbPWBhOQkp7ZwnNgMmmiqrkn7dgnqCJlyoMP2dqbmOuWLMeFD+Ui+YB6WodxzwC45Lz5CglA8mhf8dIdBlONMzyFWITThrhICbM/CyirLrfruySifagdpHkkDeAL4OciBlSs5DhBA29bF8siXhXw2tUDLH+bwtsXrEFKpGFlqPbR4Gig0XfryRsh2qdymH3SFe7NNqxeLTOkfhq6kTkTz0+uRKcre+Q6MiRgktyQgEvIAAAAA="}],"17-mobile-homepage":[{"top":0.0,"height":50.0,"width":3840,"heightPixels":3322,"src":"/projects/yongxin/screens/24aa77cec91bc33b.webp","phone":"/projects/yongxin/screens/17178062f5dcc1c5.webp","preview":"data:image/webp;base64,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"},{"top":50.0,"height":50.0,"width":3840,"heightPixels":3322,"src":"/projects/yongxin/screens/c9771480d61ad8ca.webp","phone":"/projects/yongxin/screens/1bd023f9c39b5e11.webp","preview":"data:image/webp;base64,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"}],"18-mobile-project-detail":[{"top":0.0,"height":100.0,"width":3840,"heightPixels":3386,"src":"/projects/yongxin/screens/2fa707d89ec1bf20.webp","phone":"/projects/yongxin/screens/9b99a34d30ab2730.webp","preview":"data:image/webp;base64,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"}],"19-mobile-customer-management":[{"top":0.0,"height":100.0,"width":3840,"heightPixels":3364,"src":"/projects/yongxin/screens/0e09eeeb494fb02f.webp","phone":"/projects/yongxin/screens/2e07e82063d44dac.webp","preview":"data:image/webp;base64,UklGRmgHAABXRUJQVlA4IFwHAAAwKwCdASqoAJMAPvFurlCppqQiqfRLkTAeCWMnAiQAcvmyvrsNu295J5xnmAf5bob87tuvHrLU8P5Q7R8f39RuZOyvBTwJPPeHmlBah/unpIdSo7OHhKdWJg/t5sjimXFqd3UIR5D0WoxUo6sDstpZ1oK3OwsIavUBGl6taWhcgV1gxwGKwGBzviTxFoE/FoSvafwrvOW+4g2LGeOih/h7GC+rgSK6Pph5D6sdu9AKrXAt03KPKMDD2TLtd2ZUcAkIuNGHktZE8vCv6HF5naKWlhP+6a3/F13R9F86d8Bbd54LiNfOT5gJNuaB92LB0E9YwQJkWiXMd2fizpakOqze7mUXrS1b2nu2x2RtBkG08RQLFcgPUyLChoFsjX342rxnSzKePQSt2l+9jmTAYMYMIKDHzvpnYqe3dETk9daSpG7NCdOhPk9SelVIeSifcYdKDIOGPVqxLZtgHuMNgDD2ycAA/vPCD1BARD8/NHqd7WIXoA4dbbefqgFv4cIB3sFn+zgtKwMSGdxhVqu9qxxlA+DNNrrz/ogZOJdU9n9Mw7C6Ob5NM/G5szHBU7lXwe07fcKS2Wp/k2OqyOEbcNo4YBz23uGngk541G8mvonBaTv5AIT23OuD7qOFhvjuFd2m1a+m/LL5ZMX6wTxZ4IjXe3vSYhZlzBF/42dRpGdBVVuO+lNiiOCHiwURKUXAzRIsrh9zXWAPTrH7qhqYQdZ1f5AIoJJUIhAey3BZLpNWiKtNKZqXhjUHR2+hDd/WXSEoBPG3claqPOXNNl4wmP8+qx3ZKbs6N//hlKtmMulks/54LtHRSyAJQTWDyrlLbOMcteEI4qwjRp9eqjqMsRPNhvpKEv9IVxRZtujjgInvfNiKdrCMoszonw3k9vu6ynwPl7b/CbL3Nc4GgyDrO8ySGsI3VpJvp+hgzDE7A4zQIoA3cDgUviPLCOTzzo0EpKwAmUNXEpCUnxPjhFyn948SDc5dEIamYbseKnvj0nbXUob+4CUjqjP3zVw+MRJP1GJdiqswz4n4W+Ij7+cYwUBnZtCycAHZOpAp79jf0LZQQKbj+N+dSTxciq0I9I3TizxRomS0GLFi3IQQcC0DbSXGpDUr0DIFfpSs4cu9IVIz8jq4vdsbVm7ADOpYKLEEYYpq+Rdb8rT/gpC/qIFBfwdrlPcJSLrGG1FEQfXn5EmuYEp8Jj+e+u0anQ36PqXj9x2Y+ZvuoyYHTME3lC/Ls7AGc9T8YN6nGF4xFDf9UQhdMo9Kb25HfKQR8uWd/IB/iZ9yFG0RFnMPrMAqefRdWaPZf8moyccuUjdyU+f+wCYMUkcy4QUy7L7xEOfoS75PhaOuA9NbWa1zvq9qr4qtSr2EiIw/jmX30WfEoe7iJgDVMrv7PMWoI46fx0cF3DrO9lzZqDAIurJwatAEeSLp9iuLBL/M17nvuhnlW0xPL3pjCPk0ODflWXFg7T2Na1bTIaD6xX/k1xxeVhBsQXfu8maY7b3Wn3GpM9a/C8P7Jwp5XdYQe0L4LDd/L+6HEe/fvTZoDO3JhG5iFSdrguIQ9yAe4i7cOmY2oHwNqxXB1w/yDam6gLmuYVWyx6o2CduAAS/8Qmb/g6fhh9iHCzDmL3yzosyOfU6scskxZ0RSpmwP4tTQKj2V+f9+YUajt33HJQM6botl4GazzSGDNFUrnn24iM2OkgddCx7PJ4zLcPFJHu5MKB4Q/tev/yUGiMeIwXDzWP8umyRPUqfOQbAIk9RQj7/0sOKFhV6LYroFaZVXPfLffNCryXoKY9f2gfJPR/C3nMo8plVr6r5Ip7dcuT0qH759ThNlXsCMxSxEzRTBmqzHdaDCTJ/EThAL/2WabfTu6LR5Vc55HvhJ/EKdGb9clvG7HTTrJ4UUbopD9r4df7BiYPEu0Kk4spYvMXMrIXl1v2F/8TbYGn8XQ6K/m/a6STcZ8J8sYV73w39hEfDL417qflyp9U02rJ1H7pH0yF2QxCdOUTctWOMXqCWvJyG4aTgfES+Jf18yJlJQXWnfb8SxEw7CpQXXOWf5mHYPOGxY0yrt34aejqgKRfgbcJNSVf/Y6bw94BDiLdKCSgEgvPbs6RRv1HvsNGcIfGlCuU5c5PQQtoTkio+hecDs2jiLW19SAxOmUZhuznKbNBAgjTtqe5TsBkugnuftY0HKPkO3s60k/YjiCGLgqcYqUWKFeOqvR1808RbNnGrVaQc6s3zTAemxfeLK/Urw43o/SNRUHdKPGED/wp3eCi274F+kn2lK38ueJRtY33UZdHV8btSLb0B7wDtjmp6qozUJ5SshpPrPTVT6C/kuVxTxrUaprxwuir56oaInws1gNZQdU7FnaUhXY+8DE8SSnChNiJyE+t4AsekAnBClwlvoqRNoyqd+TavEl66+Spv06xb0pl8bK2BbYw6UAjaj2b5IKL2awRgxITeJhX66Kl9ys/SVv/xi50Ly0GIdPdZPTDevbAoo4wN6ty+QjwHcBXWiYOH3m2KSdIAEMwAAAAA="}],"20-project-summary-ptech":[{"top":0.0,"height":100.0,"width":3840,"heightPixels":2400,"src":"/projects/yongxin/screens/321117ffcfd99f9b.webp","phone":"/projects/yongxin/screens/ec4485cb9f368020.webp","preview":"data:image/webp;base64,UklGRhgEAABXRUJQVlA4IAwEAACwGwCdASqoAGkAPvFwsVCppqSjqZZKgTAeCWUA1HHM/A4Eu2t58B9LfVcxfg7pSmjd48L9Ycs+1OVJ+Qm5e1sTtnNNT+9R5lWx+lnUTBmBjbovPfPkFYI0FETiQPx9wf0e1z0APlIjvTqV7V70y5Em7MSOVGu1V/8fiHlW9YBGcE3A+GJLkSv5txprM9y+TfoyC1/pSSxGBvwkKMnkx5IdIqsfm//FfwS9zQpn++yElQ3j6gGEVa/LsF9DBm4ftn4gkVlpfKCn3RPilveMjw36Fg2qj+pHsYDRpOBfGLPXIdwYoJFlsAD++zlPI2rtFrXMLM6uWmV604gcnMiuu1l+noltuYzEVfuimKIV7pO+L2Ve7LBIpzhLRyUPmi50caKzWNcte9pWqMtav0NkgiMJ1vp5GGlr5Y+HDjUb42U7v9v/8rtZX86BK01TfWa6v8r3qekoKjA41wjxfnexjRhfcQlREvPU7Mb56u7cIZ8n042M9/gkjQqtxkT91qtCCWRgY9FzSFdKn/d0/m/Gfm+25Fbie8kuJrNC4dCe1todT00jjd5ud79fNMDxWJg7xvfLz+sfa89WvEc0DYmAO0NUxNQdqqhXqY0dCY3nHDVRcuDVw84i9OY4qjT4XiITj1YahWLOWfj1NIIH2jVLQuyfLnk0LbL27D0pzz2D12qYqb6YwNbmwCpl/mUIac/ZrlnD11hJ+3UtyAtRofXCHCPKFg07eORlfuM+jI8WdWvL7+LpDkeiDpYLXYbE3aczyf4oXDZTCYf0Dgd7LHyGB4UsB9C0cJDo3UrGrc5rKFHDu1n1m8uNrBWHXoBFC4ZoN7ExZJta9AhLv1uuwUvog7kRwXUrYCeHWvRkssHFNnnQkGDNuOyfs9dc/sx5ysnY+HtwQ09ynEPiOQJMBj6yCOUyQ4JgjLvyOavZAm+9EKQ1ok+gjcFgx+eJ8iNWtiWQYp9YPb06X8VglWpwFrKP4a/3rjIQcqaVzhTuuoxnwGsovvNFKM4uWBm7/FQm36AJ0lXlLwa1Fb3knd4GtIxHkpXYmttC4rHvfQ5IXvuY5sDfh+mGp7hSVnweeHKWbIJKurp0Xe4wA+uGfuEFQzwY7zAsOhXVWlRMmO1xTtfk3yRHRS2T1X19BsjwUnKztGbMbus4cG1dgE1Tx/OAk93hW/Cgy9Q0qrV0rS0kYJk9FQhRWAiOLP1lb7gAggBFCBpLAAqgjd/QF9Q0bf4kF/G0BftUU77d8hBSPoe0VTYl0wnQRqTOHd88je2h5ML1qKP+ZFu4Syx8zupYMvBN7chaD1dWhQlOb3vz7orr1QAGNN/AJFCQ2L13OjrraBJebDVZwiY9d8+TxIuuFCGfgUawOFdiOJ6pGwXUgAAAAAAA"}],"21-intelligent-collaboration":[{"top":0.0,"height":100.0,"width":3840,"heightPixels":2160,"src":"/projects/yongxin/screens/1ae21fd5e3417407.webp","phone":"/projects/yongxin/screens/6253cd50e0344820.webp","preview":"data:image/webp;base64,UklGRnIDAABXRUJQVlA4IGYDAAAwEwCdASqoAF4APvFyslQppiUoonM64TAeCWUcZ0oGpTLXGwMrHPBGWFwP0pTPY57VWtSkPPvHNmeXo6q4Q4jXDc4vcsRbSzDboJnIHN1PZrzhQ+OIqLVCOh1ocC9uJwMMDXhTcGma+NyYaXM5rMeEJHoE66mqITb4nHIo9XTTvFuSY54vVkziD3EGXwC0nupdR2ZxCuSWuUhThbW6rWkIVUAA/uw1kf//43j7lPxTwd/8b9Wubqmo61YLxO+3yIZtV03paKRTXJjFqqQVnhc6AhYgb2ZgIbYmYALQr8P3YYGHFXURIeITOau5xi/yi+NmEo5Ru/vg/NIMd4kVI7fmdTmFVRTqQ7Hl69JkrJs5GIjNAUHa2l0uYx2S4nlp9fjXjgSsAnox4F32wqDvBblNe10DHzBIOay/Y36llxtkxFASvAsi4EZe5HBlDD42qOMy/GNqR9QIFcLegEGKw8K+8NFH7YWz9n3yf7uCsFdpZfVXnQQGCVPXPWk6tJtgW4+8kP/F4mXZqvA9LucG0QK2lhsGInrBPlbJbfpxflAf/psb+lR+rTajS4QIjSzgceSiikjis1ht0RKfuO0+4PhmH2xa2kll13nyYaSoN8d+SIYSuHlF/NRuYXHPTmSNUSdxwfAHnv7mwtMEDEMZ2T3hGxP4wLQAXtMwv++amWRTs3D57oyHdYG4KSIswbopZr9dBUVG6CCf0Btj8Ng7Zr9it+XjYizGkRZzsF23bKupYzr1LrVoCszpoyPj1Z0DtRbv7CMCTditKnHVko7xtRJmrtrOUv6NNqtW57BOoGdtg0MGT/rEp8JfPWQfS6T+bez/9D8SPo5yIGtlL9FmHajaR6M7Okg1oZ7QJVzspGpmF5M8Z8+favemv2MSbQkcgp3UgWONBWsqH7b8mbOI62RRTwJE1u0xJoNFjIV/Ut1PC4iVWfGVCrFbzZrcR+738cxT3mmR2CsRjtWzQKZibZThEM8hUEwS0X1nfpNcloZu8/r/pXuts4fOKMTC6ZXF4/KMCPI/9VXgHfA+Lw1Yg24gguSMOJJI+Qp2KrcOs5BObtFFw8QWOAIxRM9EEvfwAjUUmHTAVYU71G9IJhH89p0efeNVDL4Oe3R7K+7nTGQpeVp2RGeiwct4+wABFvF7HuuOqwAAAAA="}],"22-ai-design-methodology":[{"top":0.0,"height":100.0,"width":3840,"heightPixels":2730,"src":"/projects/yongxin/screens/dbcf61f98d434085.webp","phone":"/projects/yongxin/screens/ce75d56da6bf2faf.webp","preview":"data:image/webp;base64,UklGRjAEAABXRUJQVlA4ICQEAADQGQCdASqoAHcAPvFysVSppiQopHK6MTAeCWUN0uWt2iI23+MA6c+RpuVO/897H5gfDTSuNGjwhNQNe+5X1CxfhLIVapxBig9X21n8qecoEtQYgoe0SazH3P7oMbI4KJ59TwKvZ2c8VXjPnit2jdlXE4K5fZbfB9Bmh5Ti5V/G5tAc3k0B9zUZazJXSDrgNVy7PddD/cqWyoxrCfcnApvFuXoJXFr0ighnaB5uiGAxDEBpmQPaNWJ9bVvnByeABbSU4UnwvqwKFfBBdVowmnaJozRedIdYAAD+8XGSP5dSewX9rIxuS43U9U4plAIpVOg4/wO733ww3zTb2sm6Q7GvQqIJeLp/ajk1qtYhn+4T5Sc5wXTT3n8xdVr160vrdVCUZ4Sb0dmfB4z9rPlv2uLLNOB5xsAuOKaEJ8nF1cZBhShjSITn7xa4DoZbMwHzQQJc0z6yvmfqOiKNCbPyTuHILqtmt/CZOY3BWaro538/av+41MlC7MNDXI1+BnQ8DzjBrhkrTrSd+KEDVA2pNFjjvKjx0otkOJeKn03rPe2Xt/YJl+C5e+j0FyJ6gdW0YM+MpoVL74tBThlClXu4RfsEP7uRtOT+gHeLz4nYB82QTxkSoq64YlWVIQPLvXtEsZcsanNDLm+nx08t7LwyxErdMPD7vVCgU5GUulmprG/NVHJMgcmk0XYCg8cezyv5CZzoVBCu6jylaY2BfokLkr/Aqkq5Xx577TkxT0/epi3uuYfnPU+tUkctm+VJnPFMLGQHbXW71cGWluRzdPPTvd2PR8VTMIw9cHRSrF5XWRC+brb/0vtnnEZAUNLPNQTHxqt42uYcqmK7RYn1Nfy8hvYu4TNXA9l/ddui0oZGWc3en+P11FA9nFFiupZ2TD7zOqFHDy57KGptez11t4vJIQJmCrRV+sJZ7HcBABpNuRl8jDoF3RKIV/alVYWOpyEVJcF/SkvxUp5AioEIBrXdg4kGihERGlNaUztWDpmH+ejiuAbygRqFos66b2gkBgztQhDekekSwOgjAb5724H1Je6CRSbfbTeoP5KceVMxcAgtfA2S6NVYjnHp8+hshr7raXDU2+gQt68fMg0ze4yZwstPALGyjuaZKY/vC2qWPRQYRpG9h/CLohsbSU+MYeXKlQkE0WowrHMUqrS5yargKVZOXSQO+VoehRleQJO0zOVJDbJ6PzQSviaXlvX/XKYExFjF7odjBY0sM6DDIpcKwp0U9OcRQ1yJqE3ZYcAeYq71IejyOQkpNB8bSIde8ZEzJnG6vi2V3VRidYCmks6FeGzS0NxvTielNgs0BxFjiINfKUcpreo5jVlEFH8ZYAtpdfJVwbrwWZxs7vdBIf4msPDbu1+GlHRJFGv1UiXQIfBz4zuSbAjTc8GTLKXJedkAABa0AAAA"}],"23-ai-execution-framework":[{"top":0.0,"height":100.0,"width":3840,"heightPixels":2766,"src":"/projects/yongxin/screens/df4b723cac66fb52.webp","phone":"/projects/yongxin/screens/e1fd4565c668d902.webp","preview":"data:image/webp;base64,UklGRqIFAABXRUJQVlA4IJYFAACQIQCdASqoAHkAPvFsrlAppiQjK7WLSTAeCWUA1O1xd2f6G9U9EW3R5/bz/4efWnV398OBSg/+q8KNKO07/gPSFGU1m7B119aW3ao7/KupdfERAJEf2K+LGBSNcCkC0AciGWYG/amYyyZsvZCEybAjKX6JI6Onz7rm/c97npRVTm8ndtqOzZ768atyOVi5sl/4kCpHpykxRKcHKHjm2JZKISfdhc9w24Jm6zeAxdHleZ71iQ5nDnkt4vcAsvUBLKTii3oIYu5cRbkPt8X/ky24ZlPYDQOKyZaLdBt5wsU97SWD/I0JENV3uwVgEjqCVSJzP4tR9wSlTESWNtRJ3Ww7rjefeozgo7Hlk58+61IDK8K9gFgAAP77OUlnVzUYqwC40SpnNV6HntNrn7dnVqToAGSG7IgRzxVSxphjAdHB62/Xnwy08J2v86hrCtEIwvZ0DcDpRPfS4ZumQxrJK9iy45jeWHL0kQR13ZzjEWVKve5TjoixBqsOxIuKgslEphScKhr/oE83WnASOxHEFX2Tsincic4isF013M6peFnR3BpAKoh84sSu1zV2yL+KTaFZJ2ah+eLHRnT/zuml6zM0SHRnVfDyvt9664Fvlrty0pkJCKIQX4MigOR3rcvT1ddVs80ZRFcuZ3Xqwrw1FAo7M7ihnT1GiMKLKTGJ61DqNp68QC+Pru3jDl5KvC+HR3YBovPUFBtLPQ1qWE6Oh9ZiO40sJqDh254w895PTUqlbjtRCmnO3OPxfROa5TyyMoWIjt8/8YwfAve1aVlhkfcARcANgcWBa5uZWKYqcqbw9bk4XLh9CxXu6MtkJ3ufvbw6ysCZ4itVtbp1jWRyjdEXGc3RjqGPBRlmW0rhWLIJGyHH7McOk1Io3UhC0HkHQ/LkwACfoynhBCOlI0NLocYk05k7jy3/qV2ohRl2KkUHZO79Ri4MH7w1Uj11aSJWjyqLb4VBN5vPhC/1LjELLAb5LySTQ6Pa16R51QxbwXTIgaZHne+OiJUcSnZJ6bXDyLxgWcWjDHikW5sOT7bgV1eFdVS0wwGDQPqqsIVeai1xYsLnJMhxTjVuLE36dcVFvrMfEgaqCfqTIZ0cof0pH1J0mAPKV41wAbYE6u6VN2DUDsy6A6MC3Sm/uYIWmpdkGkJ19XAVu6UbISYd5TJqe2xjIaK5oFpVdWRbCz2PieAzBQWCuoQhkbZ1dXAiRX2B9BHSnqAYXsh7np47Pxcz1ekaGJYfji7qVBbTisGXJYdgjkO18Qk026gs3MFPfycGuswV4J90Wzn6eAo1M0Mi5wbvbR5r2prgE/SH8nrJDBu6Oy4SKZSpB791XzAeK19sOqMNLwgiPXyjIFGcSIj208I9/7cuu9UtNo3bCkSJIFjuJIM53mVScoGKwbq86A2XchSbDCUfQqAKkJwgILncLsa4F1vAz7a+nPmOtC+ZlOK7p1UAXOReNr8opW/KBbL/AgtdPmnneI2eq514p6VPREjdGQ0mWREqUCAPv6RneJgYocgiw/AS6GBgJCO1ZARvdel2z91oysSJRIa6fYQ9aQS2/eER5BhRdGoVwZK2IywNc5nXJqQ7cV7aAPs6hkStZy0lPhtGQx+ifzF90cfhVaz9eV6eBgiC9BKFKgqMEHWnufT140S/BFcM8TS5f4ZqWJl/RUnlQNFnJZhop4F1sV0H7AmQLo9ATRRld8GvCe8kQYg1O/NAfs8coo93zPXdjJtk+yXp4HdvjWX3hCjtVlz7PM2vrQ8QBYMGkRY36f+/5zpek2g3GFrWaiN9sBWjwWPNfLUKfWSYfZxBGnB2iQA1hJpJf6MJuh5mMr/tFWeOarlFiLwuXKxqrOZxnlLu9P2tzcs0s6g30FtLXoo23nAI5T/MEMWTnEMOlzYA57/2GfQAAAAAAA=="}],"24-ai-design-workflow":[{"top":0.0,"height":100.0,"width":3840,"heightPixels":5038,"src":"/projects/yongxin/screens/9e76247cddf856fb.webp","phone":"/projects/yongxin/screens/9af98f2e6f041c0c.webp","preview":"data:image/webp;base64,UklGRjwFAABXRUJQVlA4IDAFAABwIACdASqoANwAPvFwsFUppaQoo5PJoTAeCWk7WY1t62+7+IXXi7x5eoNNk0Sb+SnwH/fxbVrgpUdpTNm51/u8sQRaM23Rywe3SCzOZIu02uMFxjAstUJu38XgyGaHAHI6y/y5z7Zb9dSNRLjJNSFvsWfkLIvMU0qxfUYWAi9fqKhCJP/oJrNn/5PNSKTJb3utpyTd3+AcvpS50UGSzLaxS7YHQxkuKp4OcsfYZ9LGG3V0WLDfiUL8Xbqmrcmm62CeX4uSrPHHp5V6Avnpxbq+Lh/nD37HcOGMnxd/gpcV4GfNqzu/aetTxCTm8Rgov2+yx8rFxP7t1s0eKUbQXfqRbP4mGQgJUcgu2nlAAP7zC6lKuIbBRngtOQo6DD+saZ0Y2iVWA73y8jYAEAUxFspaFT00K9bhjT1cjTQWA8Uxl/zj9Ry947u8FeeYGlEJ85SjChhm8i5CKNMw8jSub5itRTEldE2CtuCqGap6S2/KW4/sHRzmsgBhVoiEOLp0Fsq1IarYvDMhh6I0wFS7ceRp8qmEMQwQMUqezBY2fX0FdpP4K8HytQTpdkHbxfPVBamDx+CDGY0wUigL4ju+UTAwDGbEDQaIiX8O8A6w98GgvFUkgXtulm6Bfxn5fsifmHd6M3Ym9ePxUum8ISc5UvJd7l+sLYXVXpjT6jCZkXr8rmScwH89/8EI0522kp4PvVhUV08cRXIY0XzcKsMcN2BOo7D4G7oTFLUxUAnK2M15WNgSyhSw5kqcv9OaevdDvrzDpP9hAEp8QAS7SzTD5OFMBRNuCadHT+PS2Jl2Gc9ynOzjf/Z0t0nKQbUe++BakVJ3XdOZ7k6WRJT5Reu6a4EapRuEh1wCUN94KbQo2VhJaxXBztVwc7+PvnGj1TTSVPuLZV7AkgH8sWHd8cOtnC0u7pNn+Ed6gYbfH5MDtuzvVXf+mNIk7lfc2koi3uVZgJZWNgkjCcACSVVrnBro0u34JrTwMMhAxYAScq2hEaxQuBtkA0/SYrKiYkxYuZ8HPIOLEIIMWh6W87ynoTPsyQBvDCURI0yfwAIYx32XIK8/vI21C4Ww7n/9duDrPeOypvtcFsPQFbn+BCSPay1y82WZAyN3hq+Tl2op3YDMJt5MXeIIugO/J1gAT7f0j9uSZXqAbvlnAbpnNQc2biDrbVmsxwHe37GayR/vmWbD9GjSp3ASSsEoPq+LItaYRivNEmzuWGEZ2NUgQkdpY1TfHenCi6UbTxULHyP0xbQJggDQiqqNeZz7ZI0gvhbRQY5zQa+oorZSSPoBXzQZABAhVXMJXdCVr2F/oNrksx0GpcKxBRyNAoB2FapSytkyrWJikeAPaXNf+lfAIYAC9Fc6UcHbxDVlSFar7BMXwMyyhwaZr5ceg9/H4BIu2A8hTKtOPmGtAfulcyjBYG/5iSjrq6cBSU1EqYF9bBtwJnThzKnknFnP80Gsyjp8cICWoAd6zX5s1Pkamw9a5aDg3JX0dkQjcDHAAAzkM2Sqtyt8MRiejManBt+sXrRIMn6awxllcW4ycwl+Px9WSlmQX1gTqhs/FZYJyWVV+QH9jYTIXeVIHSSZhJI5eckTbZ5B/OxJxB8lQgbHEPcSQvtAIF7Jp56jI0mCaYJumRVdeZZKYU6JI3/6JUT/O2cWiP+MXOr2L8qp1NuwFw0M3Fpn6Jo0WZ2SrYQTd9/7z4m+LLCMsMpVBEx5LUDp3J+iWwXF2WrQXS0fgaNVFpsyE9PNCRRkKKaLmPCsNXXR2QXWSAAAAAAAAA=="}],"25-executable-design-rules":[{"top":0.0,"height":100.0,"width":3840,"heightPixels":5640,"src":"/projects/yongxin/screens/b05bcf4fe5c94bd9.webp","phone":"/projects/yongxin/screens/f40f3b00cc9d04e7.webp","preview":"data:image/webp;base64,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"}],"26-project-skill-calibration":[{"top":0.0,"height":100.0,"width":3840,"heightPixels":5180,"src":"/projects/yongxin/screens/46e203dbbf0e75a4.webp","phone":"/projects/yongxin/screens/5710bd518bb5dd8e.webp","preview":"data:image/webp;base64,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"}],"27-design-system-skill-production":[{"top":0.0,"height":33.333333333333336,"width":3840,"heightPixels":2832,"src":"/projects/yongxin/screens/f69a7dde30ce04d4.webp","phone":"/projects/yongxin/screens/837d1b7ed8a8f8a5.webp","preview":"data:image/webp;base64,UklGRh4EAABXRUJQVlA4IBIEAADwGQCdASqoAHwAPvFysFKppqSiqBOqMTAeCWcnVVgBhJLkWV9evvjlj8H9Jw05/gPSYD8sOWJRAl11B4WqWbcJ2Zo91dAy+TfRMJr5/cHl2Dj5sNCzHnKs2NplFzFXJBgdMhG/uk8FTQee6snUMNM3GA1DctkQFTniOtOnvYo7A4qqPzMfQoiWJ7FOaqpTJON5PJ33aSMsWmDLQJPrROHkMgJ/RjrNNB6NB5iPbsYajqTSZAt5Ml90I+VrydONXRvlpKFCsM60Sw4Zox9jwRXMQAMlXy4LaAAA/vlxtfbULnzgvNh0L6JED+49R6TeJgeg+gKRJQHG/yaiqalm2dhh/3eLPIRBz7onUcjF3vKnTkx1Z+cVK/mZFAhlVuZEXPZ2N9BMuSo3VkQCWey6I7X2kOsexV/p2R981ttYV3nSAkfD4ybI+F17rc6BdslikMja0IAtu8BbzYEOUy5zELpbin58PYJT4Q6RVpj1O3H1hyGnqlic3WnR46uI19WTe+8NQSynMRbl2RpDKIwA/JYU4M6kmEXXRyZ0nx7i6kQHgXmaaXrO7UtKRA3QjcOaCA71ObuuypM4B45kedkzDBjOHbkTqm4N/tev54tApjmh8eu/CiL8NlmmTy9kZfJJyhIPquXqt2DRNk7k8m7UkCH9XCxGstMcWHbTW6SpLqfYuLoCLx6zPVYzDophkNsc4fg9PcYqRikzsOPttsEOVm96XoBJc3Unzl/xgNs2nAyBpzXVU7QJhDuNE5eyufW1UOH1ZC1wUFPJAn08YaLjEsX8OnWJUUYWl+4+NwwqC0/dP5k0GbSNWkwk1l1vASSHM8+y8Eho/yfgoVdjg1723XBAx4w6zcLtiGd4fqzHfmo1LPeaPTOuIowAABImL8eMW0Z74BwwhRr9BunhYWqvhW3egA6J3GtSeMlxzhvHUGapwfCqtB7mYhtWPTIJnBpOMAgf4XYrYtX/DDEJbz4UC0VWfCBrN9li5YZSwvhST60JIvlWin2h7p3XlKl1Q/8EbBR+pmp6kt9WaNJD41Tzm/bd4ctNGslDO/CwkLVlBhwvukgUTpCyAiYBOrDaw0j6LwvkcCXMGF4V7QOFk0/UVnp6lQa45ZsNEGDu1RXMIg19NuvnBCH5zK+BO2lajPCjSq8dSrhGRPMYGJYoklI5fx01Q8PrWnBxA97GIDVbsmUw/l9Djlje+dHg3QxySVcxSKLMOmpUeEX1JJ47b3xN61RaXQqhUA2j4tL0MF1KhFBLR88GFFFSEAeLUIaUoYIvnST9fXBCMxf5BsSPK7ijQiEdn+JdgQq4CR/0qznDltYsR7Y5zZvHlOVt+eamH/FrDIdV5IoAAcO6GDwLdGGTxuQ0SvJrM4nRkrs2IOToxoYg4AAA"},{"top":33.333333333333336,"height":33.333333333333336,"width":3840,"heightPixels":2832,"src":"/projects/yongxin/screens/548d63a3e587fc49.webp","phone":"/projects/yongxin/screens/4faeca2b4f7ef2f8.webp","preview":"data:image/webp;base64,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"},{"top":66.66666666666667,"height":33.333333333333336,"width":3840,"heightPixels":2832,"src":"/projects/yongxin/screens/ea57c7ecf1677f96.webp","phone":"/projects/yongxin/screens/1172146b1cb0ba40.webp","preview":"data:image/webp;base64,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"}]},"videos":{"35366:33050":"assets/videos/video-03-component-wall-stream-20261106.mp4","35813:2291":"assets/videos/video-04-search-list-interactions-stream-20261106.mp4"}};
+</script><script>(() => {
+  'use strict';
+  const manifest = window.PORTFOLIO_DATA;
+  const root = document.getElementById('portfolio');
+  if (!manifest || !Array.isArray(manifest.sections)) throw new Error('作品集清单未加载');
+  const fragment = document.createDocumentFragment();
+  const visibleVideos = new Set();
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const blockedVideos = new Set();
+  const manualPlayback = new Set();
+  const pausedByUser = new Set();
+  const allVideos = [];
+  const scrollAssets = window.PORTFOLIO_SCROLL_ASSETS || { boards: {}, videos: {} };
+  const boardImages = new Set();
+  const percent = (value, dimension) => `${value / dimension * 100}%`;
+
+  for (const [index, frame] of manifest.sections.entries()) {
+    const section = document.createElement('section');
+    section.className = 'artboard';
+    section.id = frame.slug;
+    section.dataset.figmaId = frame.figmaId;
+    section.setAttribute('aria-label', frame.name);
+    section.style.setProperty('--frame-width', frame.width);
+    section.style.setProperty('--frame-height', frame.height);
+    const tiles = scrollAssets.boards[frame.slug];
+    for (const [tileIndex, tile] of (tiles || [null]).entries()) {
+      const image = document.createElement('img');
+      image.className = tile ? 'artboard-image artboard-image--tile' : 'artboard-image';
+      image.alt = tileIndex === 0 ? frame.name : '';
+      if (tile) {
+        image.style.top = `${tile.top}%`;
+        image.style.height = tile.preview && tileIndex < tiles.length - 1
+          ? `calc(${tile.height}% + 1px)` : `${tile.height}%`;
+        image.sizes = '(min-width:1536px) 1360px, (min-width:1280px) 1120px, (min-width:768px) 736px, (min-width:640px) 608px, calc(100vw - 16px)';
+        if (tile.srcset) image.srcset = tile.srcset;
+      }
+      image.width = tile ? tile.width : frame.width;
+      image.height = tile ? tile.heightPixels : frame.height;
+      image.loading = index === 0 ? 'eager' : 'lazy';
+      image.decoding = 'async';
+      if (index === 0) image.fetchPriority = 'high';
+      if (tile?.preview && window !== top) {
+        image.dataset.screen = tile.src;
+        image.dataset.phone = tile.phone;
+        image.loading = 'eager';
+        image.src = tile.preview;
+      } else {
+        image.src = tile ? tile.src : frame.image;
+        boardImages.add(image);
+      }
+      section.append(image);
+    }
+
+    for (const media of frame.videos || []) {
+      const slot = document.createElement('figure');
+      slot.className = 'media-slot';
+      slot.dataset.mediaId = media.figmaId;
+      slot.style.left = percent(media.x, frame.width);
+      slot.style.top = percent(media.y, frame.height);
+      slot.style.width = percent(media.width, frame.width);
+      slot.style.height = percent(media.height, frame.height);
+      const radii = media.radii || [0, 0, 0, 0];
+      slot.style.borderRadius = `${radii.map(r => percent(r, media.width)).join(' ')} / ${radii.map(r => percent(r, media.height)).join(' ')}`;
+      slot.style.opacity = media.opacity ?? 1;
+      const poster = document.createElement('img');
+      poster.className = 'media-poster';
+      poster.src = media.poster;
+      poster.alt = '';
+      poster.loading = 'lazy';
+      poster.decoding = 'async';
+      const video = document.createElement('video');
+      video.muted = true;
+      video.defaultMuted = true;
+      video.loop = true;
+      video.playsInline = true;
+      video.controls = false;
+      video.preload = 'metadata';
+      // The poster is already cropped to its Figma slot; keep it separate
+      // from the raw video so CROP does not transform the poster twice.
+      video.dataset.poster = media.poster;
+      video.setAttribute('muted', '');
+      video.setAttribute('playsinline', '');
+      video.setAttribute('aria-label', media.name);
+      video.dataset.src = scrollAssets.videos[media.figmaId] || media.source;
+      if (media.chunks && !scrollAssets.videos[media.figmaId]) video.dataset.chunks = JSON.stringify(media.chunks);
+      video.disablePictureInPicture = true;
+      if (media.crop) {
+        const { x, y, width, height } = media.crop;
+        Object.assign(video.style, {
+          inset: 'auto', width: `${100 / width}%`, height: `${100 / height}%`,
+          left: `${-x / width * 100}%`, top: `${-y / height * 100}%`, objectFit: 'fill'
+        });
+      } else video.style.objectFit = media.scaleMode === 'FIT' ? 'contain' : 'cover';
+      video.addEventListener('playing', () => {
+        // Keep the native poster underneath until an actual decoded frame is presented.
+        if (slot.dataset.ready === 'true' || video._framePending) return;
+        video._framePending = true;
+        const reveal = () => {
+          video._framePending = false;
+          if (video.readyState >= 2 && !video.paused) slot.dataset.ready = 'true';
+        };
+        if ('requestVideoFrameCallback' in video) video.requestVideoFrameCallback(reveal);
+        else requestAnimationFrame(() => requestAnimationFrame(reveal));
+      });
+      video.addEventListener('error', () => {
+        slot.dataset.ready = 'false';
+        console.error('视频加载失败：', media.source, video.error);
+      });
+      video.addEventListener('loadeddata', () => {
+        if (!visibleVideos.has(video) || document.hidden) video.pause();
+      });
+      slot.append(poster, video);
+      const controls = attachVideoControls(video, {
+        toggle(start) {
+          if (start) {
+            pausedByUser.delete(video);
+            manualPlayback.add(video);
+            updateVisibility();
+          } else {
+            pausedByUser.add(video);
+            manualPlayback.delete(video);
+            video.pause();
+          }
+        },
+      });
+      controls.play.classList.add('media-toggle');
+      motion.addEventListener('change', () => {
+        manualPlayback.delete(video);
+        if (motion.matches) {
+          video.pause();
+          slot.dataset.ready = 'false';
+        }
+        scheduleVisibilityUpdate();
+      });
+      if (media.clip) {
+        // Match the screen's parent clipping separately from the video's Figma crop.
+        const clip = media.clip;
+        const wrapper = document.createElement('div');
+        wrapper.className = 'media-clip';
+        Object.assign(wrapper.style, {
+          position: 'absolute', overflow: 'hidden',
+          left: percent(clip.x, frame.width), top: percent(clip.y, frame.height),
+          width: percent(clip.width, frame.width), height: percent(clip.height, frame.height),
+          borderRadius: `${percent(clip.radius, clip.width)} / ${percent(clip.radius, clip.height)}`
+        });
+        Object.assign(slot.style, {
+          left: percent(media.x - clip.x, clip.width), top: percent(media.y - clip.y, clip.height),
+          width: percent(media.width, clip.width), height: percent(media.height, clip.height)
+        });
+        wrapper.append(slot);
+        section.append(wrapper);
+      } else section.append(slot);
+      allVideos.push(video);
+    }
+    for (const link of frame.links || []) {
+      // Native links preserve open-in-new-tab, copying and keyboard navigation.
+      const url = new URL(link.href, document.baseURI);
+      if (!['https:', 'http:', 'mailto:'].includes(url.protocol)) continue;
+      const anchor = document.createElement('a');
+      anchor.className = 'artboard-link';
+      anchor.href = url.href;
+      anchor.target = '_blank';
+      anchor.rel = 'noopener noreferrer';
+      anchor.setAttribute('aria-label', `${link.label}（新标签页打开）`);
+      anchor.title = link.label;
+      anchor.dataset.figmaId = link.figmaId;
+      Object.assign(anchor.style, {
+        left: percent(link.x, frame.width), top: percent(link.y, frame.height),
+        width: percent(link.width, frame.width), height: percent(link.height, frame.height)
+      });
+      section.append(anchor);
+    }
+    fragment.append(section);
+  }
+  root.append(fragment);
+
+  function prepare(video) {
+    if (video._loading) return video._loading;
+    video.preload = 'auto';
+    video._loading = (async () => {
+      if (video.dataset.chunks) {
+        // Compatibility fallback if the optional progressive-media manifest is absent.
+        const parts = await Promise.all(JSON.parse(video.dataset.chunks).map(async url => {
+          const response = await fetch(url);
+          if (!response.ok) throw new Error('Video load failed');
+          return response.arrayBuffer();
+        }));
+        video.src = URL.createObjectURL(new Blob(parts, { type: 'video/mp4' }));
+      } else video.src = video.dataset.src;
+      video.load();
+    })().catch(error => {
+      video._loading = null;
+      console.error(error);
+      throw error;
+    });
+    return video._loading;
+  }
+  const shouldPlay = video => visibleVideos.has(video) && !document.hidden &&
+    !pausedByUser.has(video) && (manualPlayback.has(video) || (!motion.matches && !blockedVideos.has(video)));
+  async function play(video) {
+    if (!shouldPlay(video) || video._playPending || !video.paused) return;
+    video._playPending = true;
+    try {
+      // Use the click's user activation immediately when the stream is already assigned.
+      if (!video.src) await prepare(video);
+      if (!shouldPlay(video)) return;
+      await video.play();
+      if (!shouldPlay(video)) video.pause();
+    } catch (error) {
+      if (error.name === 'NotAllowedError') {
+        manualPlayback.delete(video);
+        blockedVideos.add(video);
+      }
+      if (error.name !== 'AbortError') console.warn('浏览器暂未允许视频播放：', error.name);
+    } finally {
+      video._playPending = false;
+    }
+  }
+  function updateVisibility() {
+    const measurements = allVideos.map(video => {
+      const rect = video.parentElement.getBoundingClientRect();
+      const width = Math.max(0, Math.min(rect.right, window.innerWidth) - Math.max(rect.left, 0));
+      const height = Math.max(0, Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0));
+      // A tall video is measured against the area the viewport can show.
+      const availableArea = Math.min(rect.width, window.innerWidth) * Math.min(rect.height, window.innerHeight);
+      const visibleRatio = availableArea > 0 ? width * height / availableArea : 0;
+      return { video, visibleRatio, near: rect.bottom >= -1200 && rect.top <= window.innerHeight + 1200 };
+    });
+    // The portfolio lives in a sandboxed iframe. Explicit viewport distances also
+    // prewarm outside its clipped intersection root, where IO margins may be ignored.
+    const nearbyImages = [...boardImages].filter(image => {
+      const rect = image.getBoundingClientRect();
+      return rect.bottom >= -1600 && rect.top <= window.innerHeight + 1600;
+    });
+    for (const image of nearbyImages) {
+      boardImages.delete(image);
+      image.loading = 'eager';
+      image.decode().catch(() => {});
+    }
+    // Read all geometry first, then update only changed state. Hysteresis prevents
+    // play/pause chatter while the viewer hovers around the half-visible boundary.
+    for (const { video, visibleRatio, near } of measurements) {
+      if (near && !video._loading) prepare(video).catch(() => {});
+      const wasVisible = visibleVideos.has(video);
+      const inView = manualPlayback.has(video) ? visibleRatio > 0 : visibleRatio >= (wasVisible ? 0.35 : 0.5);
+      if (inView && !document.hidden) {
+        visibleVideos.add(video);
+        if (video.paused) play(video);
+      } else {
+        visibleVideos.delete(video);
+        manualPlayback.delete(video);
+        if (wasVisible && (motion.matches || blockedVideos.has(video))) video.parentElement.dataset.ready = 'false';
+        if (!video.paused) video.pause();
+      }
+    }
+  }
+  let pending = false;
+  function scheduleVisibilityUpdate() {
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(() => { pending = false; updateVisibility(); });
+  }
+  const observer = new IntersectionObserver(scheduleVisibilityUpdate, {
+    rootMargin: '0px', threshold: Array.from({ length: 21 }, (_, i) => i / 20)
+  });
+  allVideos.forEach(video => observer.observe(video.parentElement));
+  window.addEventListener('scroll', scheduleVisibilityUpdate, { passive: true });
+  window.addEventListener('resize', scheduleVisibilityUpdate, { passive: true });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) allVideos.forEach(video => video.pause());
+    else updateVisibility();
+  });
+  window.addEventListener('pagehide', () => allVideos.forEach(video => video.pause()));
+  window.addEventListener('pageshow', scheduleVisibilityUpdate);
+})();
+</script></body>
 </html>

@@ -1,6 +1,23 @@
 (() => {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
+  // Begin decoding the next board while it approaches. Leave distant screens
+  // and reduced-motion previews on their artwork until expressly played.
+  const nearby = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting || reduced.matches || navigator.connection?.saveData) continue;
+      const video = entry.target.querySelector('video');
+      if (!video.hasAttribute('src')) {
+        video.preload = 'auto';
+        video.src = video.dataset.src;
+      }
+      nearby.unobserve(entry.target);
+    }
+  }, { root: document, rootMargin: '540px 0px' });
+  window.addEventListener('scroll', () => {
+    for (const slot of document.querySelectorAll('.recording')) nearby.observe(slot);
+  }, { once: true, passive: true });
+
   for (const slot of document.querySelectorAll('.recording')) {
     const video = slot.querySelector('video');
     let inView = false;

@@ -159,7 +159,15 @@
   };
 
   const film = document.querySelector('video[data-player="film"]');
-  if (film) attachVideoControls(film, { clickToPlay: true });
+  if (film) {
+    attachVideoControls(film, { clickToPlay: true });
+    // Autoplay with sound is not available in every mobile webview.
+    film.play().catch(error => {
+      if (error.name !== 'NotAllowedError' || document.hidden) return;
+      film.muted = true;
+      film.play().catch(() => {});
+    });
+  }
 
   // HeyGuys brings the masked layer out of a template only near board 15.
   // Anchor the bar outside the mask so its edges and icons are never clipped.

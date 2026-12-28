@@ -6,86 +6,831 @@
   <meta name="color-scheme" content="dark">
   <title>CraneSage 世擎 · 舟山船厂起重吊运智能监测项目</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="viewer.css?v=418-120-418-123">
-  <link rel="stylesheet" href="../project-background.css?v=20261104">
-  <link rel="stylesheet" href="../video-controls.css">
-  <script defer src="../video-controls.js"></script>
-  <script defer src="../broadsense/assets/brand-film.js"></script>
-  <script defer src="viewer.js"></script>
+  <style>body { margin: 0; background: #000; }
+main { margin-inline: auto; max-width: 1920px; }
+@media (min-width: 768px) {
+  main { width: 75%; }
+}
+
+.artboard { position: relative; aspect-ratio: 1920 / var(--height); overflow: hidden; }
+.artboard + .artboard { margin-top: 16px; }
+.artboard > img, video { display: block; width: 100%; height: 100%; }
+.artboard > img { object-fit: cover; object-position: top; }
+.brand-film video { object-fit: contain; }
+
+/* Positions are measured in each 1920-wide Figma frame. */
+.recording, .hotspot, .artboard > .scene-comparison {
+  position: absolute;
+  left: calc(var(--x) / 1920 * 100%);
+  top: calc(var(--y) / var(--height) * 100%);
+  width: calc(var(--w) / 1920 * 100%);
+  height: calc(var(--h) / var(--height) * 100%);
+}
+.driver { --x: 520.5; --y: 340.8828125; --w: 1234.05884; --h: 778; }
+.dashboard { --x: 365; --y: 347; --w: 1166; --h: 655.875; }
+.shipyard { --x: 186; --y: 3962; --w: 1548; --h: 794.15625; }
+.flythrough { --x: 186; --y: 5021.17; --w: 1548; --h: 870.75; }
+/* Keep the original board at its native ratio and position the new Figma section below it. */
+#board-10 { background: #020a1b; }
+#board-10 > img:first-child { height: auto; }
+#board-10 > .scene-comparison { --x: 186; --y: 7391.121; --w: 1548; --h: 2105.03; }
+.wanbang, .crane-agents { --x: 186; --w: 1548; --h: 840.915; }
+.wanbang { --y: 7726.32; }
+.crane-agents { --y: 8655.236; }
+.screen {
+  position: absolute;
+  inset: 0;
+  container-type: inline-size;
+  opacity: 0;
+}
+.recording.ready .screen { opacity: 1; }
+
+/* 05: the display mask stays flat. Only the 16:9 recording rotates in 3D. */
+.driver:not(:fullscreen) .screen {
+  background: #030509;
+  -webkit-mask: url("/projects/cranesage/assets/screen-mask.svg") center / 100% 100% no-repeat;
+  mask: url("/projects/cranesage/assets/screen-mask.svg") center / 100% 100% no-repeat;
+}
+.driver:not(:fullscreen) .projection {
+  position: absolute;
+  left: calc(-8.5 / var(--w) * 100%);
+  top: calc(-11.5 / var(--h) * 100%);
+  width: calc(1280 / var(--w) * 100%);
+  height: calc(800 / var(--h) * 100%);
+  perspective: calc(6164.86 * 100cqw / var(--w));
+}
+.driver:not(:fullscreen) video {
+  position: absolute;
+  left: calc(-0.41885 / 1280 * 100%);
+  top: calc(35.524 / 800 * 100%);
+  width: calc(1228.008 / 1280 * 100%);
+  height: calc(690.754 / 800 * 100%);
+  transform: rotateX(16.176deg) rotateY(-19.743deg) rotateZ(6.975deg);
+}
+.driver:not(:fullscreen) .video-controls { inset: auto 6% 3% 1%; }
+
+/* 08: continue the three light overlays from the board across the live screen. */
+.dashboard:not(:fullscreen) {
+  border-radius: calc(16 / var(--w) * 100%) / calc(16 / var(--h) * 100%);
+  overflow: hidden;
+}
+.dashboard:not(:fullscreen) .screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  --unit: calc(100cqw / var(--w));
+  background:
+    url("/projects/cranesage/assets/glow-lower.svg") calc(-764 * var(--unit)) calc(24 * var(--unit)) / calc(2719 * var(--unit)) auto no-repeat,
+    url("/projects/cranesage/assets/glow-left.svg") calc(-853 * var(--unit)) calc(-972 * var(--unit)) / calc(1223 * var(--unit)) auto no-repeat,
+    url("/projects/cranesage/assets/glow-right.svg") calc(699 * var(--unit)) calc(-1006 * var(--unit)) / calc(1501 * var(--unit)) auto no-repeat;
+}
+
+.demo-link { --x: 167; --y: 703; --w: 118; --h: 30; }
+.dashboard-link { --x: 717.5; --y: 3295; --w: 192; --h: 34; }
+.driver-link { --x: 1034.5; --y: 3295; --w: 168; --h: 34; }
+.hotspot::after {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+}
+.hotspot:hover, :focus-visible { outline: 2px solid #6fe2ff; outline-offset: 4px; }
+</style>
+  <style>/* Shared project surround, matching the approved supply-chain background. */
+:is(body.project-page-background, .modal-backdrop:has(> .case-modal)) {
+  isolation: isolate;
+  background: #000;
+}
+body.project-page-background { position: relative; }
+body.project-page-background--blue-stage {
+  --project-background-image: url("/projects/assets/blue-stage-background-20261104.jpg.webp");
+}
+body.project-page-background--broadsense {
+  --project-background-image: url("/projects/assets/broadsense-light-blue-background-20261104.png.webp");
+}
+:is(body.project-page-background, .modal-backdrop:has(> .case-modal))::before {
+  content: ""; position: fixed; z-index: -2; inset: 0;
+  background: var(--project-background-image, url("/projects/supply-chain/assets/images/closing-background-20261029.png.webp")) 50% 68% / cover no-repeat;
+  mask-image: linear-gradient(to bottom, transparent, #000 20%, #000 72%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 20%, #000 72%, transparent 100%);
+  pointer-events: none;
+}
+:is(body.project-page-background, .modal-backdrop:has(> .case-modal))::after {
+  content: ""; position: absolute; z-index: -1; inset: auto 0 0;
+  height: clamp(240px, 35vw, 640px);
+  background: linear-gradient(to bottom, transparent, rgba(0,0,0,.35) 30%, rgba(0,0,0,.85) 65%, #000 90%);
+  pointer-events: none;
+}
+
+/* Let the Broadsense image reach the viewport edges and the end of the page. */
+body.project-page-background.project-page-background--broadsense {
+  background-color: #e0e9f8;
+}
+body.project-page-background.project-page-background--broadsense::before {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+body.project-page-background.project-page-background--broadsense::after {
+  content: none;
+}
+</style>
+  <style>/* The interactive strip is shorter than its gradient. Only the strip reveals it. */
+.video-controls {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 10;
+  container-type: inline-size;
+  color: #fff;
+  font: 14px/1.2 system-ui, sans-serif;
+  text-align: left;
+  opacity: 0;
+  pointer-events: auto;
+  transition: opacity .12s linear;
+  color-scheme: dark;
+}
+.video-controls::before {
+  content: "";
+  position: absolute;
+  inset: -55% 0 0;
+  background: linear-gradient(transparent, rgb(0 0 0 / .54) 53%, rgb(0 0 0 / .94));
+  pointer-events: none;
+  z-index: -1;
+}
+.video-controls.is-open { opacity: 1; }
+.video-controls:not(.is-open) > * { pointer-events: none; }
+.video-controls *, .video-controls *::before { box-sizing: border-box; }
+.video-controls .vc-row {
+  display: flex;
+  align-items: center;
+  padding-inline: 4px;
+  height: 40px;
+}
+.video-controls :is(button, .vc-speed) {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: inherit;
+  background: none;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.video-controls [hidden] { display: none; }
+.video-controls :is(button, .vc-speed):hover { background: #ffffff20; }
+.video-controls :is(button, input):focus-visible,
+.video-controls .vc-speed:has(:focus-visible) { outline: 2px solid white; outline-offset: -2px; }
+.video-controls svg { width: 20px; height: 20px; fill: currentColor; pointer-events: none; }
+.video-controls .vc-time {
+  color: inherit;
+  font: 14px/1.2 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  margin-inline: 4px auto;
+}
+.video-controls .vc-speed select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.video-controls .vc-seek {
+  display: block;
+  appearance: none;
+  -webkit-appearance: none;
+  width: calc(100% - 32px);
+  height: 22px;
+  padding: 0;
+  margin: -5px 16px 10px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  --track: linear-gradient(to right, white var(--played, 0%), #ffffffa8 var(--played, 0%));
+}
+.video-controls .vc-seek::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: var(--track); }
+.video-controls .vc-seek::-moz-range-track { height: 4px; border-radius: 4px; background: var(--track); }
+.video-controls .vc-seek::-webkit-slider-thumb {
+  appearance: none; height: 12px; width: 12px; margin-top: -4px; border-radius: 50%; background: white; opacity: 0;
+}
+.video-controls .vc-seek::-moz-range-thumb { height: 12px; width: 12px; border: 0; border-radius: 50%; background: white; opacity: 0; }
+.video-controls .vc-seek:is(:hover,:focus-visible)::-webkit-slider-thumb { opacity: 1; }
+.video-controls .vc-seek:is(:hover,:focus-visible)::-moz-range-thumb { opacity: 1; }
+@container (min-width: 800px) {
+  .video-controls .vc-row { padding-inline: 0; }
+  .video-controls :is(button, .vc-speed) { width: 48px; }
+  .video-controls .vc-time { margin-left: 0; }
+}
+@container (max-width: 370px) {
+  .video-controls .vc-row { height: 32px; }
+  .video-controls :is(button, .vc-speed) { width: 32px; height: 32px; }
+  .video-controls .vc-time { font-size: 12px; }
+  .video-controls .vc-seek { margin: -3px 10px 2px; width: calc(100% - 20px); height: 18px; }
+}
+@container (max-width: 240px) {
+  .video-controls .vc-time { display: none; }
+  .video-controls .vc-row { justify-content: space-between; }
+  .video-controls :is(button, .vc-speed) { width: min(23cqw, 32px); }
+  .video-controls svg { width: min(18cqw, 18px); height: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .video-controls { transition: none; }
+}
+.vc-host:fullscreen {
+  position: fixed !important;
+  inset: 0 !important;
+  transform: none !important;
+  margin: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 0 !important;
+  background: black !important;
+}
+.vc-host:fullscreen video {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  transform: none !important;
+}
+</style>
+  
+  
+  
 </head>
 <body class="project-page-background">
   <main aria-label="CraneSage 世擎 · 产品宣传片与舟山船厂项目">
     <section class="artboard brand-film" aria-label="产品宣传片" style="--height:1080">
-      <video width="1920" height="1080" playsinline preload="auto" aria-label="CraneSage 产品宣传片"
-        poster="../../assets/cranesage-v15/product-demo/poster.jpg"
-        src="../../assets/cranesage-v15/product-demo/broadsense-v36-4k60.mp4"></video>
+      <video data-opening width="1920" height="1080" playsinline preload="auto" aria-label="CraneSage 产品宣传片"
+        poster="/assets/cranesage-v15/product-demo/poster.jpg"
+       ></video>
     </section>
     <section class="artboard" id="board-01" data-figma-id="1:2" aria-label="01 · 舟山船厂 · 起重吊运智能监测项目" style="--height:1080">
-      <img src="assets/board-01.png.webp" width="1920" height="1080" alt="舟山船厂 · 起重吊运智能监测项目" fetchpriority="high" decoding="async">
+      <img src="data:image/webp;base64,UklGRgQGAABXRUJQVlA4IPgFAACQHQCdASqoAF4APvFurFKppiS3p9YMAvAeCWNt9ogkBJ7qNhd2iHnkMj3CsGbo5PHC7m4+wcud/ehbvbsKdQbpLHa7K+GyM+vuXHG5dm497MskbCG1Uyl+EDF0GcvrrhttUhJEpr+xBc3sOg5r1gqDg0jB0zL1I7ut8T1wGsRBHNcWTiiwipwKf2bc5LrdzCALlRrqwB1rn9pa7gMQiqBB5s5M/PW04P/Pjznvj/6Z6O6soD2+3eLRJLB4ZYQoMjD3+CDoIQnxJF8Ok8Q1d+6Mxit+ZYCG7tV9yI2Z5dGLmArGtIH6TPfCpGqe66Q1T+/JiRA4AAD+9GVlc6R+H7Budwm7GIU/xYjBITncmOWZQQQ/sQABcEnqhN1KfGeKcaKnxvIx3NZKh6El1EwFgkoY9KweAzQtMk3iPQhBqqdfnnPdugyp8VZiLomlslnhcsOMeiPKaPl11Dt0k7dCHbseYtaVgzglDrvzYD3iNefM0FFvc8R3vSmRQxYNtBFCLAnhYzmwOwsvG1Uq4j7+0HSe3tHtuLgvV9azBLJGXDqXudycsrc1v1YLbFRXmLMSOwaHqpKgc/BuJ5zXTKMVM1X6TMF4+gIhkcW5SXP0jOLF0ABsKUB21T9asuZBKkbfH5I77WCnVpkUkjlA9ce+BWJfSo6lu52I9TOliSpB0RrHvanXFsw5yFUxaW2TL5dNi1H/91n6YVSOBE3xGEiacighmlKTrLTxfwySJDO9nLMv8uW/9kGfVOmispT7hpP6d12Cn4Qr4b/4lJfvjQS/Og15xgOwLOCvrG0cjgLOaCL4Lj8tjTXmLDzVrC+j4sNMYJwIs2DJdo7lal/L1/l+R9kKHElbEkXLRJohp6a+5UJpZux8ndTxVZ+LQcc2yC/+6jTW/Ofp6Fvk2UuAtSg3Pi9Xla6N1lME5XzGZV8IamD3gI6G2+DucTgATYuGXNs8F/XVgiKEanDrAGjIE1Su1w39dzcN2Hyr62QO5CNOr+8lb0sfXZSN7UvT37k2VjbF1DK0E5YP8f2qR6l4yn/52YGA3wDw92GVsTa+kDYeRkTajWdXydGHywPXMQHoKUuIY0tEtmwH2df2/UVBSp0SESwCOxIti41zLzI9kRVZMdXw0XKClcir8K5dsy70a7K7lhUWcl9ow9I27tG6b6HIlGTWJRSaygEP9lS3V8yR4A4DGn72VARM3zWutSQsez3eC5HJgRefwK2b/pTBmkao0Rfkhum4Agc7SNVvRupdOsUkxzs/axB7HS6XVP1VzwDerF94wbBedeO02sp0MyFXztQnJmZ/5ZcyoLcy+/wlE2U2UxO5zuVp9om8//Yi7T97dVZ5usagslqZnCZHSMQMklwTfsE5u0E/aKpMBm8XJYnYuKUk1GxF+PaSOGW6LOzGPyBy79Pe6Tc9wmSfu1WAFj8H8ADDLyM8B8UZKL4XU6vDM8Mzc70wjPf4OBLIlaoG+tvHyzXxnQBopxgq23x/LL6Eny1L2KZ5amX28k3Zm3cQBtwPuiNru75rX83ocO1K/IY6r8tQhKxdYMJKGHpNy5rVFnQyMuYHWeORV47h0ftCDsRJ+LdMZV5AdASlkq2jSRA7PqeWE+GFYGyoeAG3ld29mwNAhBOoXOgyUy0IzMpa3U05sSfi8cq5SVrn8V2edUehhZIT6zFBrGnd7AFE6Biw19JvUsFRjl+V+/PlSeylcm6SOGmyXoNouzW0819YYaPoECJY0g0M7dbHoqkkMzKufPxZeunccvXlfrxDOAXIODRn/by6tMPmSa2x8wLtMXLfMODVO3I/Aqyz3uSiSHjEWotyKd2VDkVOpCiRCkjalyY4yxhPiI3W3hOoJmftvoBYgjSJks+h9DUiYyf6MlYwqDU/DtgfL7TtSfc+mtap0z5hpUjO4mcDUy3N0UjIzrCX5a1JSD5sqT6RJVNvKw/JAF/93tkhS02lqFHf3WBBRkcw0GEdzxXH3HPn1fnsZkWWrsoaEkbRWa6g/EqhBC4pDQ53JEG7/SmRBhFY6rhLndIEZ9BAiAAA" data-screen="/projects/cranesage/screens/48a30aa1c47f36ce.webp" data-phone="/projects/cranesage/screens/00291040fc0c8cad.webp" width="1920" height="1080" alt="舟山船厂 · 起重吊运智能监测项目" decoding="async">
       <a class="hotspot demo-link" href="#board-08" aria-label="观看产品交互演示"></a>
     </section>
     <section class="artboard" id="board-02" data-figma-id="16:64" aria-label="02 · 项目背景 · 视频 AI、激光雷达与传感监测" style="--height:1080">
-      <img src="assets/board-02.png.webp" width="1920" height="1080" alt="项目背景 · 视频 AI、激光雷达与传感监测" loading="lazy" decoding="async">
+      <img src="data:image/webp;base64,UklGRmgDAABXRUJQVlA4IFwDAABwFgCdASqoAF4APvFurlIppiQjqbQKQTAeCWcAzkQQBpb+1OYhEErfuULw9/phefnuQe9H4P29IWZv4MQZ/jMa9wJN6RCUQPDgxDGV0IoeEk4aL4S+6dFk+0WyeLeQlkpVCNy5JGoRpHb3i/54N5lZhAkIjk1k7ZoypFqtGCTXU7xhhWADFKIiFvb3QwTX2EkXVE1p2EIZAOh9akPWj1nd9vG96jLs5tnazC1PDRXJUuIY234LU+/R3VzYAAD+8FxjLZqpY1yhv//ZWnFhPL4cA/04NlVQD8R2bJlvoBICTOvXbOfer6QIIV5EeXchy3YvHMTzT0falY3p4Gj77ICySkdhBLHyL+sYD6LS1wbKWjqB85zNuRkh2m82dvhd31QWTVCqzaR6FXuq6mTGkSElZyic7IH3nk9ZsSWEAG0mOTiMSUmIc2ljo9H9Vh4uaJ/CVO2QTj2szI1LL2gacurIaE/2CTXGaJzH1IFlVJe/oiJhbB/OTGouDwCQSrVe4POjdH/k+/GPWsQxgFSxBprRyyjPfw9IOPeqAHl/qyw38FKHDVINDRn0p3ExBk/EpHBAGRohJOSdxqyi10h397hBGVoFPlLNIDRVFMREqTCu8tv4DLoni8hTMMVe39+okc5rvfQrHYthY8zfJ7Nx4PTzm7+3AjI9M7FUf2KGd2RRRDSud2gvJovMwC6ttTs2C4YCNlIOItqci9/mgBXUad9HgKx4wtqsRnB1WcRr9CLum34XSqNSW1Q53vmAtxAIMYaMBzlL0XSMAw6M9Q9baIxlZwQnu5Ds6CPhoxem8/yYwZMewq7Rf+Oc1Be/SchvFPUl41lf6aYl61vGc14e8WZEGVonBHG8tReR3g9sDo+z/hG7X48icIbX9P4NWcxpvHMIEguQG1DpEIqO5dqpkKRmA9rNNSzxR4riEA3P1n4o9S8FKK9OAMBdWOfcSdJpdcGivLYBPyWmOrUdwJGX+gI4HEXVuVq95IvycRhGdJiea443B6WlsKCVY7VPal7w9xXTMPc7CLESeeqUB3P9L2ELr47YFu6ROVvrbTkmkH8NwuvBV1mhvAbgXcND33Xa6JRYNpVn89NxTv1vTTwtnFOF9B8DCO0++CNhP0W7m05uj2dUrf1JRuKwAAAAAA==" data-screen="/projects/cranesage/screens/600c1190a6a19abe.webp" data-phone="/projects/cranesage/screens/b8c67d14a12d2b3d.webp" width="1920" height="1080" alt="项目背景 · 视频 AI、激光雷达与传感监测" decoding="async">
     </section>
     <section class="artboard" id="board-03" data-figma-id="37:2" aria-label="03 · 系统架构 · 驾驶端、管理后台和三维大屏" style="--height:1080">
-      <img src="assets/board-03.png.webp" width="1920" height="1080" alt="系统架构 · 驾驶端、管理后台和三维大屏" loading="lazy" decoding="async">
+      <img src="data:image/webp;base64,UklGRj4EAABXRUJQVlA4IDIEAABwGwCdASqoAF4APvFor1CppaQip9ENwTAeCWcAzrwTdykOuzvRv594VvP3peQL8z6WRrABg5s6xBaNykB941+tHlHoeIQesJb58QKliyJyw6GfmDG55jdVBt1ytzxFctNoCHFPQ+WJIaRksygIJffDRA+o7HYc/noomaz8hHCWi//jC0ecSiNUF83ljVYLQkjH4wpr4AThWW3SWiEDttlMrRCIgCC31EATonFi2AL58W0d7Yx57gzzWj1RcUZ/wwq8dL6Snp6MOcpyRwpVjG7km5HjWorbkY0QvbKIulI/QNKioAAA/vVlF8CJ7sDbel3Sjk2gNUUQhYbd/ExoCIYOIxU6Vm64dtF573laWUXmZhAsbuP3KoVstvXi1+9dAcs3g1PzMqFvs3TCxEdT0a65g5arwdN1ZhiyxnnQHU0OP2Dlhb3mr3Mif7fRZ4aIGOVz0k84wiiXvLjiR3lPmc9U6q8ZnZrGmtS4uQouBeAFyCIlTH64mJN3OlKH8E9JnrsRhNCprGRHYC8BpQdnmALzk5bT8Rmin5NHCO8mOBdzimeVXnOmW/MFzKZmxBd6NrA5KF9z3NzQfZwOJkf5oktb94450DYCvjz63ORh+smPyefbQmwd4rbGbxCJNyMi1c33Yc86bZmjYabAOX2X5JY5EWH+ENbbWMpbFjX+Ay98S1JI0G7etZhI4B5QvrNn8nwDUXbm6FXVSRkQDRO+COcyPPSLja0kpcKtGXQKaCwUVYGvw0a0FGmvBEFoISUrvYb/B1Ma8cVNr13sI+uysp/yqP4Bcy0bKllDdLJvRAF7QDj8xXh9KLB6nonQGuzAjIXCRbNAGYVBe9Cd1rM29QRWxo3fUAFieXFVQQgR0WBDaE/O/6up8GTeQdA0xce5JeT8GvJVBSzFhUgYIKhzAF9is+G5aZdBztvitOr9TS/U+icUddV6BA2OCJgz6l9qjt4qrlSZ8B6+W4o2EEmyXKd4NCJyVGIklxO+iINx51aPqA7MI5Xj9SXntk1gJ1mrUdmimXV6xZid3ClT19M+vzerNN8FzhtBKZENm2G+c5BkmJWwcD3jJni4VLFlIxamsR+JgwUXdPbbtD/ciSScp1TdZMooZw9vbbM+WKuswVCRnP42FFFuv89niAfUtb5ZawSclxXJKoHfEa4B86bRpYocF5c2gHfJvAIOpXSDQ34qnW1sE1+Hh3ry/mACSFdXormQyg9NeGnyhq0Jx2U6yOAzMiYhrK+Piuz2i3pwYJxdjI5ON/Sx8w9xK1YRvIq/cVnmi6vODjf0C6eAq7OtScrSZxUG8G9yAkzNXi1hun2IbjkhWG7wtSBQH17rXzM2ENnUbXUtL2kfVSUGpZ8n+z+5waTKjT78+AZbZXZxQvGYka/jc/KnkUxs/5FjZGmJWE+0fDqCRxzSL7h45el0/GaAAAA=" data-screen="/projects/cranesage/screens/ae55dc556173b643.webp" data-phone="/projects/cranesage/screens/ada0b915f9162fa3.webp" width="1920" height="1080" alt="系统架构 · 驾驶端、管理后台和三维大屏" decoding="async">
     </section>
     <section class="artboard" id="board-04" data-figma-id="51:272" aria-label="04 · 驾驶端" style="--height:1080">
-      <img src="assets/board-04.png.webp" width="1920" height="1080" alt="驾驶端" loading="lazy" decoding="async">
+      <img src="data:image/webp;base64,UklGRpwCAABXRUJQVlA4IJACAAAQEACdASqoAF4APvF4s1WppyQkonZoyTAeCWluC13QxMmiBUENC8kRMvDd9hwTF7LE5G5zuDjkL4wuTtXbtNRp9GWPwDoSmKAdHbLdFNpy3n1IwIJxyto0bn37sOqxF9e8qju/OGZUIS5Zsw38/BDJafkOk7jmFu9/1CQl9hyH9DTtp0U6SH+BAAD+8HP7hPIijjVFFH6sa241zxKi+2cujfflXwiluc3lquKr8sIusaZ8wi7GTJEOxOv049J5NlVGBXRvy2o4qFZuhCq0hNGFtktNIK7wWtMfRwSzSyCfjoCnqXlmE4jE2hFGn6u0aov8PH5Fn2gyzZOieHw32TWt0OXKBlNjvWlKZCZU1h5WYTzW/2LjG62bvCHl8vz7hEthTaaYIw5tpNwWX1tIyngdszUbXJs5zHpZ3OSFicd54XCa8Sv6jFHUn3eQ35KYIvkB/9aDH5qe319kFb3nA4MKXf2Afmf+lEiWB5fIPYsAXL5cMvpb4d2/wd4qcuZ+t+nigEtm84bWxDN1az949tJoty30TNAzcAbV2swmBX8cDKfcjpeofoNp/LVBfEa6Q6uCUZ5gSQDTsNlPST1uNQVn/J96QgKqumRzUsBxFJrEq3snf9Z6uFnqSMXyAlNPXMj/8L0DC6abgNBo9S2yeLZ4VPMDcetw9A/xZl3Oj3Lhnc+dnTTBcwAPCgCegBLMcd3R5++5kNlYdQCS4+NonH9mu7Dx9a5SISQuB4s1OxxygKNbX+IXkE49oQo3g0NeI940FJbqAI90nNHv1bvcQ4WriHatCS0xH672rgbKL+QRzEBylcVwiQH3ctf+DRN5Meo8VdX/EM2ajCwsMuSX445qbHNu51/kBJ8BAY+bLVkgAA==" data-screen="/projects/cranesage/screens/43f98446f093c02d.webp" data-phone="/projects/cranesage/screens/f2a1edf7ef1a46bc.webp" width="1920" height="1080" alt="驾驶端" decoding="async">
     </section>
     <section class="artboard" id="board-05" data-figma-id="346:61" aria-label="05 · 驾驶端核心交互 · 鹰嘴防冲顶预警" style="--height:1760">
-      <img src="assets/board-05.png.webp?v=117b6dfaa2ab" width="1920" height="1760" alt="驾驶端核心交互 · 鹰嘴防冲顶预警" loading="lazy" decoding="async">
+      <img src="data:image/webp;base64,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" data-screen="/projects/cranesage/screens/b94cc0906a16661c.webp" data-phone="/projects/cranesage/screens/6a12dab3a777d64f.webp" width="1920" height="1760" alt="驾驶端核心交互 · 鹰嘴防冲顶预警" decoding="async">
       <div class="recording driver" data-media-id="348:34">
         <div class="screen">
           <div class="projection">
-            <video width="1920" height="1080" data-src="assets/driver.mp4" muted loop playsinline preload="none" aria-label="驾驶端鹰嘴防冲顶预警交互演示"></video>
+            <video width="1920" height="1080" data-src="/projects/cranesage/assets/driver.mp4" muted loop playsinline preload="none" aria-label="驾驶端鹰嘴防冲顶预警交互演示"></video>
           </div>
         </div>
       </div>
     </section>
     <section class="artboard" id="board-06" data-figma-id="55:538" aria-label="06 · 驾驶端功能 · 全屏监控、昼夜模式与告警记录" style="--height:1144">
-      <img src="assets/board-06.png.webp" width="1920" height="1144" alt="驾驶端功能 · 全屏监控、昼夜模式与告警记录" loading="lazy" decoding="async">
+      <img src="data:image/webp;base64,UklGRsgHAABXRUJQVlA4ILwHAAAQLwCdASqoAGQAPvFoq1IppSOnqNbcATAeCWNrT1u5zT7Hku+y1MPTJZWLqTsvvBKBd15norkB5fwcPfrKunQzwS0MxxYKtY+lHmo6DdH2a8b2tUGs4Jrwm9w61CE1Km4/LPJyrwzZaY1QZl9+an6GnI9jiQAoIzeLmYTVgt/lCL9tTrDxkIDB2T5bl9OJYKzjSLIbskgCmgH9E+X/CC9AQzOSghLXbCg7xkleibA9aVYb/0Cud/Ss2eFmDihQlnAP0RE7KZVGm08xwzKrL/O62MQZoLNb1FyKW+Oh5cxpwAj9OIVs+s4suxrLzqu1FotTyUaWhAsWNK67CF1B627t0jGfHxByPGprCPdnUGSQ2B2gyDIXVe8LJlpZfvytBdaHRZJ+cPPZTcmlN1rJ148eMChp46gx8NcUXsgSXJEwLghCB96ngxgQN4NwIwBWcPDRpSDToI1GBVepbabOfemELAelfKnWLk9RvbQpOyoc7A+hKfRwUAAMUDTfkCZXvPokAP74heQDMlRkQDNTuPxqoEAsXlUl8DGTv6YejBfZXe7hV3CENGQImY+hZxuQi6h/NcBsafRSbNtJdpuAqZ/maRLEoeIz2ON+mKi55XsyQsaV06PyF5namhHFp6pQsulhzIsWkxElsaqV0X3QJ2SjqshZGt3TpnwlpN3qYwErs4OZgSLoslgvzmVdpF7SkjvBNS1ixkX+MLW8ekPFXPr4vj8FnHHIg+QRaNeTVDFoR1ODysXBtu1KucrZRe9s3r6yM4mPlISixtFzNXo3PcuBnEFLnFQjZsuyJVyVrWiJLkFHx72UPcSzCQ5OCCnrQ6ESUKitdYWUvim5TqJ2qTWUaWtEP1PfXZcVNjFQkBQwFmuxfIpyzuu+HRJ4sEBLx0a9Rt673coh1IeWv07DjCpiuOhuijy22aWLgP74JBNpaFv0LDNdlWZah2OXkRkBpxdv5HZH6VWwIOxU5E/rLoBm9Cz1l2tD8S+6VmtVeJPZxdV9Ua0P+ZBT+SiEnhGVXLFnA9id6fdMMTNjYk4KhBd5QZwJIOkAc2cUp+6M6g1CeidUbEE8g02z1C72sjGPIafGKoaE9zgyIs8qUFFpLpTHAnUWXMMMx1efEbYGxqGBDE3AsPINA2YCy6IfgqZbl+TrLlavfFqpt4XeDEes5fhHsrrBnk7NubeKFdDGftzbwJQIYYJ87VbgMuGJeg5Iuz/wq91rLrD65NMBjnxyv7EY1+jvbfgPYvkxwyJ28pkcoGFZLju6KlufO1Ske6vGD2MCcNXaGUYqggB38ySEkcKseoff1LrHGtalODJRl+vZvhZxWDqBbse6FdsyFWoI/Y5Nnkl5noXv0TZlpYqPQV7CJQYMFd5y9BAx+Vt4UOQ7MQuCbXyfvqDPETIkgkG7ABEMRPcmR8ElXtdKQ9WgArFf1T+Cn38Rp19fNoHngttTor0n5kFjop6gAciBkWRwjtgJV2yNrE/C1Z6K/p9VqFB0DUnv+XFUtsTREq495+ajMfjQYnlUkWhUgqiXM7Sqf42MRq2s3sQP3BUJ7t1Iea7w1uEBKJWbIIsBbrE31hJ5CY8voe+AwBOBzMC/4U/YyRQwlEQ3UtCUO09bhPf6gdjCZk3DHYiw/nd1Mrnt8BcBi02fzOOdexOUToKBoQXY3dukhBIwVW4ugC48KzdmBimboarroetFG8LuSYnvkmwstKK/Q8Y+Iezs0N2M8HAmdFqI8TYJS8Nh/vyK+pV7Z43qFXTj6LlghMiBpP1APe1jSEj7N3q1WvNi+71KFn2KjusyeBN3Zg6O5PpghayCIsYSTm6dp+NDA5ORrN65ikdMky5Z/A5DBKlfK9CYUuBlqqDSHamLEAVbUAV3W2WIs3iSSDAAEtgegwmzG7al2ZaC3CDB0uuplGGl4MaztiXqer5roiF1Xg+VAROR/JyBKssN5O2q6w99Bf/xOA7e6YA7RiddLzz28b0UmIybq08/T95XFympuzqxMil2Xlodcun8ScyG5/AGc8fOMOizIaka6y5X2B43/KKxqEbkbYdK/bMhc77gxc4qvqXqQvppmt6MuPJfJnsHhvx0xx+7prHi2ckaPeZMTof7T254t5uWO3C7nQvLGGbU2fJc2061RoODt8LUvHEmEZjqXE5PmYxIhmuq/LaY7uqmao2FgKT9VkkhhwWxmAFA0kRO5YSbiTLG6obeavZU+ukbJzKFDon9Zuckoue9QX0dIorfK4by22rtVy64KIAZs6BXFOLR0HhMM0l6MU/6u57xVXQtvC0M6fJxMXdIvfQ7kIZXpidat8IUx0lOkwATw/uaUmSOO78SU44KYTgQLG4qzqROdyXk48YyTV4gmvqXSSx3kxiqy2rIibqTVbo0bcchdfPEWbchpy2z1l493cMJ6wT47CoMfc4akwYQBGN+sSBLZuP84AEe3H0BTicCf/C9LLCigpgoFsF9dC64jphH1fduqLWKZuWpFfVfCjHF+/yoHTX8Bcr20h+Ej4JvN9Btmsk/dqhJThaYGzbBS4r3U6iYdqkaodosbPp0HCmv47L9P4JrXZbyky4xr7nT2EY3pG51VSj+yQ1b926WHyiB74JxMLY4eBu3bswTd5MgTNZRcS/Wps2mSCgBAE7qGAAAAAA=" data-screen="/projects/cranesage/screens/7b0c53b258e47305.webp" data-phone="/projects/cranesage/screens/ba91a2a32fd6ad1f.webp" width="1920" height="1144" alt="驾驶端功能 · 全屏监控、昼夜模式与告警记录" decoding="async">
     </section>
     <section class="artboard" id="board-07" data-figma-id="94:114" aria-label="07 · 大屏端" style="--height:1080">
-      <img src="assets/board-07.png.webp" width="1920" height="1080" alt="大屏端" loading="lazy" decoding="async">
+      <img src="data:image/webp;base64,UklGRloCAABXRUJQVlA4IE4CAABwDgCdASqoAF4APvF4tFUpp6SkIvVYqTAeCWluLl2bBAUh7kB7iie+hCZApoZ4t+aYGm3+F43TqUG6VjalcrrML9NO/yaFhZPU4RvocaUKsGca/sCcsc4ZdynhmltgPZFWcs2dzr0XRpS30v34aizLYfYV9zPt6eU6d9oAAP7wWt1swyKONUUUfpuV9UtiA7VgeIavGGM/XaUHT14hZat6TSHucY+CGC5c8f6hZ+UdkxpI6eiqQ5XixqvPcbQKGtMGBoIA5F+b9s5gMqO2xRZeZ2CdqYK633iDf3/tovbzFIaHg/Np6iqeniLAaWWEPdiaYMrgy0LGYRbN8krJR65i3mc6JhF61TEYjkkCEG7Tk4hldohN04+nhnkOp81dQBhIbn9RkZfR9hIAkEwwCTUjpEN0xz5ehmJeMP8RW2d4hVpVBKWLmf//8tq1rx+HH/sjRsktry4WhvfhZY9KAjA/AybPmz7UtJFcu7lGRB6Bfc3/wG9btDr3mxBC6wecQykiU/eB4cuxXaMgs/JZi7zF1EjHVIos2I9DnLd6T8j+eHJydeTmltcyrjLS2T3HiVlUHS1qR8omOo+xKK7PXQSCW+gnZFe2G7y3xp4JBz6vHL4toMqwj+YUj1sXOKjJFl3LLF5G6YbUyjXZhvZ+iXt2yJOVny1NjzdWvIStBkqSeyldaBsnq0pcgrwrJyj1kOhmj4CUbtOTnajyWZgrAFwbls6pDf8HXolBlWWBy16Sk5kPpEHDeG4TpX3pbsIF4JK8INtvAAAEZgTUcCUAAA==" data-screen="/projects/cranesage/screens/362c834ba12f863c.webp" data-phone="/projects/cranesage/screens/5052b13d46d15083.webp" width="1920" height="1080" alt="大屏端" decoding="async">
     </section>
     <section class="artboard" id="board-08" data-figma-id="345:32" aria-label="08 · 产品交互演示 · 管理端" style="--height:1488">
-      <img src="assets/board-08.png.webp?v=91f99b32ed4e" width="1920" height="1488" alt="产品交互演示 · 管理端" loading="lazy" decoding="async">
+      <img src="data:image/webp;base64,UklGRoACAABXRUJQVlA4IHQCAABQEwCdASqoAIIAPvF4tFQpp7AkI5XZcgAeCWduulzOmjz1R4Nqrg9D99HW9vZc9EhsmAeApnAMGaM8TWigz1MZyVo7UT+Ad6FzeIgKVytDbe6Jp9Gk7NFtukxf9DF8byHzUtooZkKi/nRQPQ08sP5NWSQAy6vRz9jekOrUJkpsUiDhGZrRym3eS5OAt4P0MrJkRBewtXPPacThgMVj2CZGVd9gAP7xTfZas4KZkCXoMcSImelggsczDSLxJiTtYnUF7fmqEOiGQwjSiTws/M2blBnQKzM7Ix2H+dXdPgTzF6b6WjstR7dkmo7N2qWHCUgzSw1un0kG6OQcs8ihVpAWV6ptmzoXK8+oh23UTEQhsR4tFKVbYRc2U8OMgNreJaHlvHXkXpNEQyiddAO2Zse2uY04AUNsTp/bj/Czq99Wm1iEgoQAb04SKeL3rTXo7GNacRfdfiaPA/ugkLj02bnLToZGAp1MZbM6iTi0Jz52lhypi511ezMX6jUf/9ZkwIR0Ezi9gVOhf0IrnY55MferXnWUFc73r+k4vGIlKJz/7ITS7xwF+qwVI4jlfCRbfmEyNRCo/qGcojmQhl3Ewf1vDmug8nkS+Fy/ZQbxpcHRhXwEm7iUKek5Exabsjv8q1QGvRBRvAqYpZXM+X+6xq2oBYOGLBv2dKjsTmI4FNJgkOuR+MjGvRsNX4w2DspYk0A6nb9B6kafNu0xZurnar+kNpcEnXQcSV6BgsKAv73zNMYjW1q2sclCNLnOxqh3A6gsSwUhXd/zJB/MaThWOvvUyuBUkBpcXq8wFhccZzXUhkae1w5GdpYf6zQSunhhDmACIgAA" data-screen="/projects/cranesage/screens/ac1425dee7ee73df.webp" data-phone="/projects/cranesage/screens/3062d698185b62c5.webp" width="1920" height="1488" alt="产品交互演示 · 管理端" decoding="async">
       <div class="recording dashboard" data-media-id="346:58">
         <div class="screen">
-          <video width="2560" height="1440" data-src="assets/dashboard.mp4?v=b39a5fb45b8a" muted loop playsinline preload="none" aria-label="管理端产品交互演示"></video>
+          <video width="2560" height="1440" data-src="/projects/cranesage/assets/dashboard.mp4?v=b39a5fb45b8a" muted loop playsinline preload="none" aria-label="管理端产品交互演示"></video>
         </div>
       </div>
     </section>
     <section class="artboard" id="board-09" data-figma-id="222:1177" aria-label="09 · 双端原型设计流程 · 港区总览、单机详情和告警处理" style="--height:3518">
-      <img src="assets/board-09.png.webp" width="1920" height="3518" alt="双端原型设计流程 · 港区总览、单机详情和告警处理" loading="lazy" decoding="async">
+      <img src="data:image/webp;base64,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" data-screen="/projects/cranesage/screens/c889370fa6e8449e.webp" data-phone="/projects/cranesage/screens/6d729aaeb466d82e.webp" width="1920" height="3518" alt="双端原型设计流程 · 港区总览、单机详情和告警处理" decoding="async">
       <a class="hotspot dashboard-link" href="https://zhoushan-crane-demo.meng-pm119.chatgpt.site/dashboard" target="_blank" rel="noopener noreferrer" aria-label="打开三维大屏原型（新窗口）"></a>
       <a class="hotspot driver-link" href="https://zhoushan-crane-demo.meng-pm119.chatgpt.site/driver" target="_blank" rel="noopener noreferrer" aria-label="打开驾驶端原型（新窗口）"></a>
     </section>
     <section class="artboard" id="board-10" data-figma-id="277:5967" aria-label="10 · 风格探索与三维场景搭建 · 灵感来源、文字与颜色、页面布局、船厂三维演示与大屏 UI 数据看板设计、不同三维场景的差异化 UI" style="--height:9608.24">
-      <img src="assets/board-10.png.webp?v=2b0bdd1fd6b8" width="1920" height="7333" alt="风格探索与三维场景搭建 · 灵感来源、文字与颜色、页面布局、船厂三维演示与大屏 UI 数据看板设计" loading="lazy" decoding="async">
+      <img src="data:image/webp;base64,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" data-screen="/projects/cranesage/screens/97754690204ac22a.webp" data-phone="/projects/cranesage/screens/7688cd6b7846b709.webp" width="1920" height="7333" alt="风格探索与三维场景搭建 · 灵感来源、文字与颜色、页面布局、船厂三维演示与大屏 UI 数据看板设计" decoding="async">
       <div class="recording shipyard" data-media-id="351:263">
         <div class="screen">
-          <video width="3840" height="1970" data-src="assets/shipyard.mp4?v=e844ba36a4db" muted loop playsinline preload="none" aria-label="舟山船厂总平面图转为三维场景"></video>
+          <video width="3840" height="1970" data-src="/projects/cranesage/assets/shipyard.mp4?v=e844ba36a4db" muted loop playsinline preload="none" aria-label="舟山船厂总平面图转为三维场景"></video>
         </div>
       </div>
       <div class="recording flythrough" id="quay-tour" data-media-id="357:280">
         <div class="screen">
-          <video width="3840" height="2160" data-src="assets/flythrough.mp4?v=a5868884152b" muted loop playsinline preload="none" aria-label="舟山船厂沿码头一镜到底"></video>
+          <video width="3840" height="2160" data-src="/projects/cranesage/assets/flythrough.mp4?v=a5868884152b" muted loop playsinline preload="none" aria-label="舟山船厂沿码头一镜到底"></video>
         </div>
       </div>
-      <img id="scene-ui" class="scene-comparison" src="assets/scene-ui.png?v=0b8c32f403d0" width="1548" height="2106" alt="不同三维场景，差异化 UI 设计 · 适配不同风格的三维场景，进行差异化 UI 风格设计，供客户进行选择" loading="lazy" decoding="async">
+      <img src="data:image/webp;base64,UklGRpACAABXRUJQVlA4IIQCAAAwFwCdASqoAOUAPvF4rlSpqCSjI7oZYTAeCWlu7mFTzoAKY2Rx1rQrNIOejvBcW/7oCz6a0H87vmJjDaP/t7XyRCSQkoys1J2Z3KqA41wK5LpKU1fxBxuPvKIr4K+wABJCL6w3YfLn4RbFBs68FPqD/85hDiAM3Pc19gi/iPkPYnz9bKHRdN4hGn0tzDSFOEBMlh2w4RYvv+WoZEOkFuQqZBnYZWeQQgyHvuAD7182wDWTNfHGmGCgUsAFtWnbZM72AAD++N8UlMH2zulOXh2Ju0thu5+eEqOEjgS4kIARsmERIMMeVWPmm8Xdiq77FWRbN/YuYd+BWJV8m+NlrCZrrtoXjx4zxCPLN+l+JCJAcvQBsXZKqrKuzLSj+0iihq72gGFA0U0sWfyfLiGakdxtkCNFyr1mgCZ6t5PolwQni7Pyd4rj/xoCrkYdfZcJCxfjS7FA4EhE2HRT+PWAS4N5kRDUYMFgw5+k4HFkWw/gOA45X/l3O8ROqyhiW+wlO9xBFrRiClkbFbOu/KonSaz+slicmo8Z84a4FZrZFklBYqXqjrZ1zY7wiCv/5/wQnE+Z812O+mHvDiL7tcsLX18UQrw9ry59xIemr9mGRnDHBI3m7dNEcdKCI0DUKMe4wEZNJ8jJY2YhvDcVI/kAAcZF2MXQPEVh+q5Pimdj7uQ9tc4ppoZczehYCm5ZwP49ZSFQy6Sj2nfjWJyuDaJW3sBr7jYXyA8BLOeVc6PkjUILsvJcUrAQ/IHAZ9If4JaKYuydLgLyDw85z9I1PO81lefa7hO7l9nwbc+k3+Kwpayx3kwtC1/UOuMYsq1yXUAxNOP7GknVfeWaV0aEovKIp5QeoQbAAA==" data-screen="/projects/cranesage/screens/2b93e82d014ceb6e.webp" data-phone="/projects/cranesage/screens/f2e7020bf121fa22.webp" id="scene-ui" class="scene-comparison" width="1548" height="2106" alt="不同三维场景，差异化 UI 设计 · 适配不同风格的三维场景，进行差异化 UI 风格设计，供客户进行选择" decoding="async">
       <div class="recording wanbang" data-media-id="418:120">
         <div class="screen">
-          <video width="2938" height="1596" data-src="assets/wanbang.mp4?v=2f532d5e14e7" muted loop playsinline preload="none" aria-label="万邦重工起重机安全监测大屏"></video>
+          <video width="2938" height="1596" data-src="/projects/cranesage/assets/wanbang.mp4?v=2f532d5e14e7" muted loop playsinline preload="none" aria-label="万邦重工起重机安全监测大屏"></video>
         </div>
       </div>
       <div class="recording crane-agents" data-media-id="418:123">
         <div class="screen">
-          <video width="2938" height="1596" data-src="assets/crane-agents.mp4?v=f30ee020696d" muted loop playsinline preload="none" aria-label="起重机本质安全智能体集群 · 精选视角"></video>
+          <video width="2938" height="1596" data-src="/projects/cranesage/assets/crane-agents.mp4?v=f30ee020696d" muted loop playsinline preload="none" aria-label="起重机本质安全智能体集群 · 精选视角"></video>
         </div>
       </div>
     </section>
   </main>
+<script>if (window === top) {
+  for (const img of document.querySelectorAll('img[data-screen]')) {
+    img.loading = 'lazy';
+    img.src = innerWidth <= 640 ? img.dataset.phone : img.dataset.screen;
+  }
+}</script>
+<script type="application/json" id="film-index">{"url":"/assets/cranesage-v15/product-demo/broadsense-v36-4k60.mp4?v=c105c7f89e7d","type":"video/mp4; codecs=\"avc1.640029, mp4a.40.2\"","prefix":"/projects/cranesage/opening-c105c7f89e7d.m4s","bridge":"/projects/cranesage/next-c105c7f89e7d.m4s","cut":336237,"resume":1779537,"frames":[[0.0,7934],[0.5,163096],[1.5,336237],[1.8,476572],[3.0,639026],[3.3,672780],[3.96667,1216962],[4.3,1406397],[4.5,1534358],[4.9,1769429],[5.0,1779537],[5.3,1804716],[5.93333,1857560],[7.0,1993413],[8.33333,2196767],[9.0,2239453],[10.1,2285683],[10.7,2390951],[12.7,2500492],[14.66667,2870300],[16.03333,3853320],[16.53333,4178207],[18.53333,5079819],[20.0,5785505],[22.0,6774456],[23.4,7592223],[25.33333,8473890],[26.83333,9277181],[28.83333,10249785],[30.83333,11247523],[31.8,11859110],[33.8,12992765],[34.43333,13335683],[36.43333,14297932],[38.06667,15245947],[39.73333,15981766],[41.73333,17085303],[43.73333,18078360],[44.66667,18798697],[44.96667,18829287],[45.4,18901359],[45.76667,18969352],[46.23333,19041854],[46.83333,19128783],[48.83333,19337760],[49.8,19407906],[51.8,20503288],[52.8,21178261],[54.8,22260420],[55.93333,22958721],[57.1,23014371],[57.9,23050450],[59.23333,23125497],[61.23333,23390416],[63.23333,23486602]],"duration":63.666667,"size":23519345}</script><script>// Included by the static HD exporter only. The opening, bridge and full MP4
+// contain byte-for-byte identical fragments on a single audio/video timeline.
+(() => {
+  // A srcdoc frame inherits its parent's base URI. Keep fragment links
+  // within this case, including the crane demonstration hotspot.
+  if (location.href === 'about:srcdoc') {
+    document.addEventListener('click', event => {
+      const anchor = event.target.closest('a[href^="#"]');
+      const target = anchor && document.getElementById(anchor.getAttribute('href').slice(1));
+      if (!target) return;
+      event.preventDefault();
+      target.scrollIntoView();
+    });
+  }
+  const video = document.querySelector('video[data-opening]');
+  if (!video) return;
+  const plan = JSON.parse(document.getElementById('film-index').textContent);
+  const Source = window.MediaSource || window.ManagedMediaSource;
+  const native = () => {
+    video.dataset.startup = 'native';
+    if (video.dataset.src) video.dataset.src = plan.url;
+    video.src = plan.url;
+  };
+  if (!Source?.isTypeSupported(plan.type) || !window.ReadableStream ||
+      (video.loop && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+    if (video.dataset.src) {
+      // Keep lazy loading, but never reuse a cached previous film revision.
+      video.dataset.startup = 'native';
+      video.dataset.src = plan.url;
+    } else native();
+    return;
+  }
+
+  const media = new Source();
+  const url = URL.createObjectURL(media);
+  const lifetime = new AbortController();
+  const { signal } = lifetime;
+  let buffer, request, generation = 0, first = true;
+  let start = 0, next = 0, fetching = false;
+  const stop = () => {
+    generation++;
+    request?.abort();
+    lifetime.abort();
+    window.frameElement?.openingBridge?.controller.abort();
+    URL.revokeObjectURL(url);
+  };
+  function fallback() {
+    if (signal.aborted) return;
+    const time = video.currentTime;
+    const playing = !video.paused;
+    const rate = video.playbackRate;
+    stop();
+    video.disableRemotePlayback = false;
+    native();
+    video.playbackRate = rate;
+    if (time > 0) video.currentTime = time;
+    if (playing) video.play().catch(() => {});
+  }
+
+  const ahead = () => {
+    const t = video.currentTime;
+    for (let i = 0; i < video.buffered.length; i++) {
+      if (video.buffered.start(i) <= t + 0.05 && video.buffered.end(i) > t) return video.buffered.end(i) - t;
+    }
+    return 0;
+  };
+
+  function append(chunk) {
+    return new Promise(resolve => {
+      buffer.addEventListener('updateend', resolve, { once: true });
+      buffer.appendBuffer(chunk);
+    });
+  }
+
+  async function fill() {
+    if (fetching || signal.aborted || next >= plan.size || media.readyState !== 'open') return;
+    const current = generation;
+    fetching = true;
+    request = new AbortController();
+    const options = { signal: request.signal, priority: 'high' };
+    const from = next;
+    const prefix = from === 0;
+    const bridge = from === plan.cut;
+    // Request whole fragments. Stop at a keyframe so a later refill does
+    // not require reparsing or redownloading the first part of the film.
+    const fragment = plan.frames.find(frame => frame[1] === from);
+    const limit = fragment && plan.frames.find(frame => frame[0] >= fragment[0] + 6);
+    const end = prefix ? plan.cut : bridge ? plan.resume : limit?.[1] || plan.size;
+    try {
+      let response;
+      if (prefix) {
+        const saved = await window.frameElement?.openingPrefix;
+        response = saved?.url === new URL(plan.prefix, document.baseURI).href
+          ? saved.clone() : await fetch(plan.prefix, options);
+      } else if (bridge) {
+        const saved = await window.frameElement?.openingBridge?.response;
+        response = saved?.url === new URL(plan.bridge, document.baseURI).href && !saved.bodyUsed
+          ? saved : await fetch(plan.bridge, options);
+      } else {
+        response = await fetch(plan.url, { ...options, headers: { Range: 'bytes=' + from + '-' + (end - 1) } });
+        if (response.status !== 206 || !response.headers.get('Content-Range')?.startsWith('bytes ' + from + '-')) {
+          throw Error('Missing MP4 range');
+        }
+      }
+      if (!response.ok || !response.body) throw Error('Missing video data');
+      const reader = response.body.getReader();
+      let received = from;
+      while (current === generation) {
+        const { done, value } = await reader.read();
+        if (current !== generation) return;
+        if (done) break;
+        await append(value);
+        received += value.byteLength;
+        first = false;
+      }
+      if (current !== generation) return;
+      if (received !== end) throw Error('Incomplete MP4 range');
+      next = end;
+      if (next === plan.size && media.readyState === 'open') media.endOfStream();
+    } catch {
+      if (current === generation) fallback();
+    } finally {
+      if (current === generation) {
+        fetching = false;
+        if (next < plan.size && ahead() < 8 && !video.paused) fill();
+      }
+    }
+  }
+  function reposition() {
+    if (first || signal.aborted) return;
+    const time = video.currentTime;
+    if (time >= start && ahead() > 0) return;
+    let sync = plan.frames[0];
+    for (const frame of plan.frames) {
+      if (frame[0] > time) break;
+      sync = frame;
+    }
+    generation++;
+    request?.abort();
+    if (media.readyState === 'ended') buffer.timestampOffset = buffer.timestampOffset;
+    if (media.readyState === 'open') buffer.abort();
+    [start, next] = sync;
+    fetching = false;
+    fill();
+  }
+  media.addEventListener('sourceopen', () => {
+    try {
+      buffer = media.addSourceBuffer(plan.type);
+      media.duration = plan.duration;
+      buffer.addEventListener('error', fallback, { signal });
+      video.addEventListener('seeking', reposition, { signal });
+      // Do not keep downloading the rest of a range when a visitor scrolls
+      // away. The next read can safely resume at a preceding keyframe.
+      let idle;
+      video.addEventListener('pause', () => {
+        clearTimeout(idle);
+        idle = setTimeout(() => {
+          if (!video.paused || !fetching || !next || signal.aborted || media.readyState !== 'open') return;
+          generation++;
+          request?.abort();
+          window.frameElement?.openingBridge?.controller.abort();
+          buffer.abort();
+          const resume = video.currentTime + ahead();
+          for (const [at, offset] of plan.frames) {
+            if (at > resume) break;
+            next = offset;
+          }
+          fetching = false;
+        }, 300);
+      }, { signal });
+      for (const event of ['playing', 'play', 'timeupdate']) video.addEventListener(event, () => {
+        if (!video.paused && ahead() < 8) fill();
+      }, { signal });
+      fill();
+    } catch { fallback(); }
+  }, { signal, once: true });
+  video.addEventListener('error', fallback, { signal });
+  window.addEventListener('pagehide', stop, { once: true, signal });
+  if (Source === window.ManagedMediaSource) video.disableRemotePlayback = true;
+  video.dataset.startup = 'stream';
+  video.src = url;
+})();
+</script><script>(() => {
+  const icons = {
+    play: 'M8 5v14l11-7z',
+    pause: 'M6 5h4v14H6zm8 0h4v14h-4z',
+    muted: 'M3 9v6h4l5 5v-6l-5-5zm9-5L9.8 6.2 12 8.4zm4 8c0 .3 0 .6-.1.9l-2-2V8.1A4.4 4.4 0 0 1 16 12zm-2-9v2.1A7 7 0 0 1 18 15l1.5 1.5A9 9 0 0 0 14 3zM3.3 2 22 20.7 20.7 22 2 3.3z',
+    volume: 'M3 9v6h4l5 5V4L7 9zm11-1v8a4.5 4.5 0 0 0 0-8zm0-5v2.1a7.1 7.1 0 0 1 0 13.8V21a9.2 9.2 0 0 0 0-18z',
+    expand: 'M5 5h6v2H7v4H5zm8 0h6v6h-2V7h-4zM5 13h2v4h4v2H5zm12 0h2v6h-6v-2h4z',
+    shrink: 'M5 9h4V5h2v6H5zm8-4h2v4h4v2h-6zM5 13h6v6H9v-4H5zm8 0h6v2h-4v4h-2z',
+    more: 'M12 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4m0 8a2 2 0 1 0 0 4 2 2 0 0 0 0-4m0 8a2 2 0 1 0 0 4 2 2 0 0 0 0-4',
+  };
+  const icon = key => '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="' + icons[key] + '"/></svg>';
+  const stamp = value => Math.floor(value / 60) + ':' + String(Math.floor(value % 60)).padStart(2, '0');
+  let keyboard = false;
+  let openBar;
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Tab') keyboard = true;
+    // In an offline file iframe the parent cannot inspect the fullscreen element.
+    if (e.key === 'Escape' && document.fullscreenElement) {
+      e.preventDefault();
+      document.exitFullscreen().catch(() => {});
+    }
+  }, true);
+  document.addEventListener('pointermove', e => {
+    if (keyboard && e.pointerType === 'mouse') {
+      keyboard = false;
+      if (!openBar?.contains(e.target)) openBar?.classList.remove('is-open');
+    }
+  }, true);
+  document.addEventListener('pointerdown', e => {
+    keyboard = false;
+    if (!openBar?.parentElement?.contains(e.target)) openBar?.classList.remove('is-open');
+  }, true);
+
+  // Case players keep ownership of lazy loading, synchronized playback and loop boundaries.
+  window.attachVideoControls = (video, options = {}) => {
+    const host = options.host || video.parentElement;
+    const members = options.members || (() => [video]);
+    const title = video.getAttribute('aria-label') || options.title || '视频';
+    const bar = document.createElement('div');
+    bar.className = 'video-controls';
+    bar.setAttribute('role', 'group');
+    bar.setAttribute('aria-label', title + '播放控制');
+    bar.innerHTML = `
+      <div class="vc-row">
+        <button type="button" data-action="play"></button>
+        <span class="vc-time" aria-hidden="true"></span>
+        <button class="sound" type="button" data-action="mute"></button>
+        <button type="button" data-action="fullscreen"></button>
+        <label class="vc-speed">${icon('more')}
+          <select aria-label="播放速度">
+            ${[0.5, 0.75, 1, 1.25, 1.5, 2].map(n => '<option value="' + n + '">' + n + '×</option>').join('')}
+          </select>
+        </label>
+      </div>
+      <input type="range" min="0" max="1" step="any" value="0" class="vc-seek" aria-label="播放进度">`;
+    const [play, mute, expand] = bar.querySelectorAll('button');
+    const speed = bar.querySelector('select');
+    const seek = bar.querySelector('input');
+    const time = bar.querySelector('.vc-time');
+    function setIcon(button, key, label) {
+      if (button.dataset.icon === key) return;
+      button.dataset.icon = key;
+      button.innerHTML = icon(key);
+      button.title = label;
+      button.setAttribute('aria-label', label + '：' + title);
+    }
+    function refresh() {
+      const paused = members().every(v => v.paused);
+      setIcon(play, paused ? 'play' : 'pause', paused ? '播放' : '暂停');
+      setIcon(mute, video.muted ? 'muted' : 'volume', video.muted ? '取消静音' : '静音');
+      speed.value = video.playbackRate;
+      speed.title = '播放速度 · ' + speed.value + '×';
+      const full = document.fullscreenElement === host;
+      setIcon(expand, full ? 'shrink' : 'expand', options.expand ? '放大' : full ? '退出全屏' : '全屏');
+    }
+    function timeline() {
+      const period = options.period?.() || Number(video.dataset.loopSeconds);
+      const duration = period || (Number.isFinite(video.duration) ? video.duration : 0);
+      const current = period ? video.currentTime % period : video.currentTime;
+      const label = stamp(current) + ' / ' + stamp(duration);
+      time.textContent = label;
+      seek.disabled = !duration;
+      seek.value = duration ? current / duration : 0;
+      seek.style.setProperty('--played', (100 * seek.value) + '%');
+      seek.setAttribute('aria-valuetext', label);
+    }
+    function toggle() {
+      const start = members().every(v => v.paused);
+      if (options.toggle) options.toggle(start);
+      else if (start) video.play().catch(refresh);
+      else video.pause();
+    }
+    play.addEventListener('click', toggle);
+    mute.addEventListener('click', () => {
+      const muted = !video.muted;
+      for (const v of members()) v.muted = muted;
+    });
+    speed.addEventListener('change', () => {
+      for (const v of members()) v.defaultPlaybackRate = v.playbackRate = Number(speed.value);
+    });
+    seek.addEventListener('input', () => {
+      const fraction = Number(seek.value);
+      if (options.seek) options.seek(fraction);
+      else for (const v of members()) {
+        if (Number.isFinite(v.duration)) v.currentTime = Math.min(fraction * video.duration, v.duration);
+      }
+      timeline();
+    });
+    // On iPhones the native video player can go fullscreen even when the
+    // surrounding iframe cannot request fullscreen for a custom element.
+    const nativeFullscreen = !document.fullscreenEnabled && typeof video.webkitEnterFullscreen === 'function';
+    expand.hidden = !options.expand && (options.fullscreen === false || (!document.fullscreenEnabled && !nativeFullscreen));
+    expand.addEventListener('click', () => {
+      if (options.expand) options.expand(expand);
+      else if (nativeFullscreen) {
+        if (video.readyState >= HTMLMediaElement.HAVE_METADATA) video.webkitEnterFullscreen();
+      }
+      else if (document.fullscreenElement) document.exitFullscreen().catch(refresh);
+      else host.requestFullscreen().catch(refresh);
+    });
+    document.addEventListener('fullscreenchange', refresh);
+    for (const event of ['play', 'pause', 'ended', 'volumechange', 'ratechange', 'error']) video.addEventListener(event, refresh);
+    for (const event of ['timeupdate', 'durationchange', 'loadedmetadata', 'emptied']) video.addEventListener(event, timeline);
+
+    let timer;
+    function show(touch = false) {
+      if (openBar !== bar) openBar?.classList.remove('is-open');
+      openBar = bar;
+      bar.classList.add('is-open');
+      clearTimeout(timer);
+      if (touch) timer = setTimeout(hide, 3000);
+    }
+    function hide() {
+      clearTimeout(timer);
+      bar.classList.remove('is-open');
+    }
+    bar.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') show(); });
+    bar.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') hide(); });
+    bar.addEventListener('focusin', () => { if (keyboard) show(); });
+    bar.addEventListener('focusout', e => {
+      if (keyboard && !bar.contains(e.relatedTarget) && !bar.matches(':hover')) hide();
+    });
+    bar.addEventListener('keydown', () => show());
+    bar.addEventListener('pointerup', e => { if (e.pointerType === 'touch') show(true); });
+    host.addEventListener('click', e => {
+      if (bar.contains(e.target)) return;
+      if (e.pointerType === 'touch') {
+        if (bar.classList.contains('is-open')) hide();
+        else show(true);
+      }
+      else if (options.clickToPlay && e.target === video) toggle();
+    });
+    host.classList.add('vc-host');
+    video.controls = false;
+    host.append(bar);
+    refresh();
+    timeline();
+    return { bar, play, expand, refresh };
+  };
+
+  const film = document.querySelector('video[data-player="film"]');
+  if (film) {
+    attachVideoControls(film, { clickToPlay: true });
+    // Autoplay with sound is not available in every mobile webview.
+    film.play().catch(error => {
+      if (error.name !== 'NotAllowedError' || document.hidden) return;
+      film.muted = true;
+      film.play().catch(() => {});
+    });
+  }
+
+  // HeyGuys brings the masked layer out of a template only near board 15.
+  // Anchor the bar outside the mask so its edges and icons are never clipped.
+  const effects = document.getElementById('artboard-015');
+  if (effects) {
+    const observer = new MutationObserver(connect);
+    function connect() {
+      const video = effects.querySelector('video[data-player="effect"]');
+      if (!video) return;
+      observer.disconnect();
+      const layer = video.parentElement;
+      const host = document.createElement('div');
+      host.style.position = 'absolute';
+      for (const key of ['left', 'top', 'width', 'height']) host.style[key] = layer.style[key];
+      effects.append(host);
+      attachVideoControls(video, { host, fullscreen: false });
+    }
+    observer.observe(effects, { childList: true });
+    connect();
+  }
+})();
+</script><script>const film = document.querySelector('.brand-film video');
+let visible = false;
+let pausedByUser = false;
+window.attachVideoControls?.(film, {
+  clickToPlay: true,
+  toggle(start) {
+    pausedByUser = !start;
+    syncPlayback();
+  },
+});
+let playAttempt = 0;
+
+async function syncPlayback() {
+  const attempt = ++playAttempt;
+  if (!visible || document.hidden || pausedByUser) {
+    film.pause();
+    return;
+  }
+  if (film.ended) film.currentTime = 0;
+  try {
+    await film.play();
+  } catch (error) {
+    if (attempt !== playAttempt || error.name !== 'NotAllowedError') return;
+    film.muted = true;
+    film.play().catch(() => {});
+  }
+}
+
+new IntersectionObserver(([entry]) => {
+  const height = Math.min(innerHeight, entry.boundingClientRect.height);
+  const next = height > 0 && entry.intersectionRect.height >= height * 0.5;
+  if (next === visible) return;
+  visible = next;
+  syncPlayback();
+}, { threshold: [0, 0.25, 0.5] }).observe(film);
+
+document.addEventListener('visibilitychange', syncPlayback);
+film.addEventListener('ended', () => {
+  if (visible && !document.hidden) {
+    document.querySelector('#board-01').scrollIntoView({
+      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+    });
+  }
+});
+</script><script>(() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+  // Begin decoding the next board while it approaches. Leave distant screens
+  // and reduced-motion previews on their artwork until expressly played.
+  const nearby = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting || reduced.matches || navigator.connection?.saveData) continue;
+      const video = entry.target.querySelector('video');
+      if (!video.hasAttribute('src')) {
+        video.preload = 'auto';
+        video.src = video.dataset.src;
+      }
+      nearby.unobserve(entry.target);
+    }
+  }, { root: document, rootMargin: '540px 0px' });
+  window.addEventListener('scroll', () => {
+    for (const slot of document.querySelectorAll('.recording')) nearby.observe(slot);
+  }, { once: true, passive: true });
+
+  for (const slot of document.querySelectorAll('.recording')) {
+    const video = slot.querySelector('video');
+    let inView = false;
+    let manual = false;
+    let blocked = false;
+    let attempt = 0;
+
+    async function sync() {
+      const id = ++attempt;
+      if (!inView || document.hidden || blocked || (reduced.matches && !manual)) {
+        video.pause();
+        return;
+      }
+      if (!video.hasAttribute('src')) video.src = video.dataset.src;
+      try {
+        await video.play();
+      } catch {
+        if (id !== attempt) return;
+        blocked = true;
+      }
+    }
+
+    // The exported board supplies the poster until the first decoded frame.
+    video.addEventListener('playing', () => slot.classList.add('ready'));
+    attachVideoControls(video, {
+      host: slot,
+      toggle(start) {
+        blocked = !start;
+        manual = start;
+        sync();
+      },
+    });
+    document.addEventListener('visibilitychange', sync);
+    reduced.addEventListener('change', () => {
+      manual = false;
+      sync();
+    });
+
+    // Separate enter/leave thresholds avoid repeatedly restarting near the boundary.
+    new IntersectionObserver(([entry]) => {
+      const next = entry.intersectionRatio >= (inView ? 0.35 : 0.5);
+      if (next === inView) return;
+      inView = next;
+      sync();
+    }, { threshold: [0.35, 0.5] }).observe(slot);
+  }
+})();
+</script>
 </body>
 </html>

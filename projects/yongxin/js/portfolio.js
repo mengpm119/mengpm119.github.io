@@ -29,18 +29,26 @@
       image.alt = tileIndex === 0 ? frame.name : '';
       if (tile) {
         image.style.top = `${tile.top}%`;
-        image.style.height = `${tile.height}%`;
+        image.style.height = tile.preview && tileIndex < tiles.length - 1
+          ? `calc(${tile.height}% + 1px)` : `${tile.height}%`;
         image.sizes = '(min-width:1536px) 1360px, (min-width:1280px) 1120px, (min-width:768px) 736px, (min-width:640px) 608px, calc(100vw - 16px)';
-        image.srcset = tile.srcset;
+        if (tile.srcset) image.srcset = tile.srcset;
       }
       image.width = tile ? tile.width : frame.width;
       image.height = tile ? tile.heightPixels : frame.height;
       image.loading = index === 0 ? 'eager' : 'lazy';
       image.decoding = 'async';
       if (index === 0) image.fetchPriority = 'high';
-      image.src = tile ? tile.src : frame.image;
+      if (tile?.preview && window !== top) {
+        image.dataset.screen = tile.src;
+        image.dataset.phone = tile.phone;
+        image.loading = 'eager';
+        image.src = tile.preview;
+      } else {
+        image.src = tile ? tile.src : frame.image;
+        boardImages.add(image);
+      }
       section.append(image);
-      boardImages.add(image);
     }
 
     for (const media of frame.videos || []) {

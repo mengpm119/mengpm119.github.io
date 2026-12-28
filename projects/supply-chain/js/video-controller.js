@@ -73,6 +73,8 @@
   function load(state) {
     if (state.loaded) return;
     state.loaded = true;
+    // A static HD export may have already attached the opening stream.
+    if (state.video.hasAttribute('src')) return;
     state.video.src = state.video.dataset.src;
     state.video.load();
   }
@@ -172,6 +174,7 @@
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
       const state = states.get(entry.target);
+      if (!reducedMotion.matches && !navigator.connection?.saveData) state.video.preload = 'auto';
       load(state);
       reconcile(state);
       loadingObserver.unobserve(entry.target);

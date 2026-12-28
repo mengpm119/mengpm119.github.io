@@ -1,6 +1,39 @@
 (() => {
   const preference = matchMedia("(prefers-reduced-motion: reduce)");
   const states = new Map();
+  const opening = document.querySelector(".cinema-screen video");
+  let openingBusy = Boolean(opening && !preference.matches && !location.hash);
+  const nearby = new Set();
+  let atOpening = openingBusy;
+  const afterCover = video => atOpening && !video.closest(".cover-motion");
+  function primeNearby(video) {
+    if (openingBusy || afterCover(video) || preference.matches || navigator.connection?.saveData) return;
+    prepareLoop(video);
+    video.preload = "auto";
+  }
+  function releaseOpening() {
+    openingBusy = false;
+    nearby.forEach(primeNearby);
+    states.forEach(update);
+  }
+  // The theatre and several recordings can share one phone viewport.
+  // Let the opening get ahead, but never hold up a visitor who scrolls past it.
+  if (openingBusy) {
+    const checkHeadroom = () => {
+      if (!openingBusy) return;
+      if (opening.buffered.length && opening.buffered.end(0) - opening.currentTime >= 5) releaseOpening();
+      else setTimeout(checkHeadroom, 300);
+    };
+    opening.addEventListener("playing", () => setTimeout(checkHeadroom, 700), { once: true });
+    opening.addEventListener("error", releaseOpening, { once: true });
+    const enterBoards = () => {
+      atOpening = false;
+      releaseOpening();
+    };
+    window.addEventListener("scroll", enterBoards, { passive: true, once: true });
+    opening.addEventListener("ended", enterBoards, { once: true });
+    setTimeout(() => { if (openingBusy) releaseOpening(); }, 9500);
+  }
   let enlarged = null;
 
   // A narrow embed can show a detail after its film has scrolled out.
@@ -249,7 +282,7 @@
             const elapsed = (performance.now() - started) / 1000;
             const remaining = elapsed * (film.length - received) / Math.max(1, received);
             const ahead = end - resume;
-            const fast = ahead >= 1.25 && end >= elapsed * 1.25;
+            const fast = ahead >= 0.9 && end >= elapsed * 1.35;
             const buffered = ahead >= 3 && remaining * 1.35 + 1.5 < duration - resume;
             if (!session.primed && (period || fast || buffered)) {
               if (resume) video.currentTime = resume;
@@ -287,6 +320,7 @@
     const visible = enlarged ? state.host === enlarged.figure : state.visible;
     const enabled =
       visible &&
+      ((!openingBusy && !afterCover(state.video)) || state.requested || enlarged) &&
       !document.hidden &&
       (!preference.matches || state.requested) &&
       !state.blocked && !state.pausedByUser;
@@ -307,15 +341,45 @@
   const posterAhead = new IntersectionObserver((entries, observer) => {
     for (const { target: board, isIntersecting } of entries) {
       if (!isIntersecting) continue;
+      for (const image of board.querySelectorAll("img[data-src]")) {
+        image.decoding = "async";
+        image.src = image.dataset.src;
+      }
+      for (const layer of board.querySelectorAll("image[data-href]")) {
+        layer.setAttribute("href", layer.dataset.href);
+      }
       for (const video of board.querySelectorAll("video[data-poster]")) {
-        video.poster = video.dataset.poster;
+        video.poster = innerWidth <= 640 && video.dataset.phonePoster
+          ? video.dataset.phonePoster : video.dataset.poster;
       }
       board.dataset.postersReady = "";
       observer.unobserve(board);
     }
   }, nearViewport);
-  for (const board of document.querySelectorAll(".board")) {
-    if (board.querySelector("video[data-poster]")) posterAhead.observe(board);
+  const boards = document.querySelectorAll(".board");
+  // The theatre, cover and several near-screen boards can all be within
+  // 650px on a phone. Leave the opening film bandwidth for its second GOP.
+  if (openingBusy && opening.hasAttribute("data-opening")) {
+    const deferred = [];
+    for (const board of boards) {
+      const film = board.querySelector("video");
+      if ((film || board).getBoundingClientRect().top < innerHeight) posterAhead.observe(board);
+      else deferred.push(board);
+    }
+    const startPosters = () => {
+      clearTimeout(deadline);
+      opening.removeEventListener("timeupdate", checkBuffer);
+      window.removeEventListener("scroll", startPosters);
+      for (const board of deferred) posterAhead.observe(board);
+    };
+    const checkBuffer = () => {
+      if (opening.buffered.length && opening.buffered.end(0) - opening.currentTime >= 2.25) startPosters();
+    };
+    const deadline = setTimeout(startPosters, 4000);
+    opening.addEventListener("timeupdate", checkBuffer);
+    window.addEventListener("scroll", startPosters, { once: true, passive: true });
+  } else {
+    for (const board of boards) posterAhead.observe(board);
   }
 
   // Keep compressed media and decoder buffers near the reading position.
@@ -324,11 +388,11 @@
     for (const { target, isIntersecting } of entries) {
       clearTimeout(retireTimers.get(target));
       if (isIntersecting) {
-        if (!preference.matches && !navigator.connection?.saveData) {
-          prepareLoop(target);
-          target.preload = "auto";
-        }
-      } else if (loopSessions.has(target)) {
+        nearby.add(target);
+        primeNearby(target);
+      } else {
+        nearby.delete(target);
+        if (!loopSessions.has(target)) continue;
         retireTimers.set(target, setTimeout(() => {
           if (target.paused) loopSessions.get(target)?.release(true);
         }, 2500));
@@ -352,12 +416,7 @@
           update(state);
         } else if (!state.visible && !state.reveal) {
           // Give the newly visible poster a paint before advancing the clip, even on fast scrolls.
-          const start = performance.now();
-          const reveal = (now) => {
-            if (now - start < 70) {
-              state.reveal = requestAnimationFrame(reveal);
-              return;
-            }
+          const reveal = () => {
             state.reveal = 0;
             state.visible = true;
             update(state);

@@ -27,11 +27,12 @@ async function syncPlayback() {
 }
 
 new IntersectionObserver(([entry]) => {
-  const next = entry.intersectionRatio >= 0.5;
+  const height = Math.min(innerHeight, entry.boundingClientRect.height);
+  const next = height > 0 && entry.intersectionRect.height >= height * 0.5;
   if (next === visible) return;
   visible = next;
   syncPlayback();
-}, { threshold: [0.5] }).observe(film);
+}, { threshold: [0, 0.25, 0.5] }).observe(film);
 
 document.addEventListener('visibilitychange', syncPlayback);
 film.addEventListener('ended', () => {

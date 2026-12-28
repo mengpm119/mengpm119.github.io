@@ -3527,6 +3527,55 @@ button:focus-visible {
     });
   }
 
+  async function range(from, end, options) {
+    const response = await fetch(plan.url, { ...options, headers: { Range: 'bytes=' + from + '-' + (end - 1) } });
+    const expected = 'bytes ' + from + '-' + (end - 1) + '/' + plan.size;
+    if (response.status !== 206 || response.headers.get('Content-Range') !== expected) {
+      response.body?.cancel().catch(() => {});
+      throw Error('Missing MP4 range');
+    }
+    return response;
+  }
+
+  async function openingPart(from, end, options) {
+    const firstPart = from === 0;
+    const frame = window.frameElement;
+    const path = firstPart ? plan.prefix : plan.bridge;
+    const primary = (async () => {
+      const saved = await (firstPart ? frame?.openingPrefix : frame?.openingBridge?.response);
+      if (saved?.url === new URL(path, document.baseURI).href && !saved.bodyUsed) {
+        return firstPart ? saved.clone() : saved;
+      }
+      return fetch(path, options);
+    })().catch(() => null);
+    // A CDN can respond slowly on a single object. The full MP4 is also a
+    // byte-identical source for these two fragments. Only race a slow start.
+    let timer;
+    const delay = new Promise(resolve => { timer = setTimeout(resolve, firstPart ? 350 : 550); });
+    const initial = await Promise.race([primary, delay]);
+    clearTimeout(timer);
+    if (options.signal.aborted) throw Error('Superseded opening');
+    if (initial?.ok) return initial;
+    if (initial !== undefined) return range(from, end, options);
+    const backup = new AbortController();
+    const stopBackup = () => backup.abort();
+    options.signal.addEventListener('abort', stopBackup, { once: true });
+    const alternate = range(from, end, { ...options, signal: backup.signal });
+    const original = primary.then(response => {
+      if (!response?.ok) throw Error('Missing opening fragment');
+      return response;
+    });
+    const winner = await Promise.any([original, alternate]);
+    if (winner.url === new URL(path, document.baseURI).href) {
+      stopBackup();
+    } else {
+      // The cached prefix belongs to the parent and can serve a later visit.
+      if (!firstPart) frame?.openingBridge?.controller.abort();
+      primary.then(response => response?.body?.cancel().catch(() => {}));
+    }
+    return winner;
+  }
+
   async function fill() {
     if (fetching || signal.aborted || next >= plan.size || media.readyState !== 'open') return;
     const current = generation;
@@ -3542,21 +3591,10 @@ button:focus-visible {
     const limit = fragment && plan.frames.find(frame => frame[0] >= fragment[0] + 6);
     const end = prefix ? plan.cut : bridge ? plan.resume : limit?.[1] || plan.size;
     try {
-      let response;
-      if (prefix) {
-        const saved = await window.frameElement?.openingPrefix;
-        response = saved?.url === new URL(plan.prefix, document.baseURI).href
-          ? saved.clone() : await fetch(plan.prefix, options);
-      } else if (bridge) {
-        const saved = await window.frameElement?.openingBridge?.response;
-        response = saved?.url === new URL(plan.bridge, document.baseURI).href && !saved.bodyUsed
-          ? saved : await fetch(plan.bridge, options);
-      } else {
-        response = await fetch(plan.url, { ...options, headers: { Range: 'bytes=' + from + '-' + (end - 1) } });
-        if (response.status !== 206 || !response.headers.get('Content-Range')?.startsWith('bytes ' + from + '-')) {
-          throw Error('Missing MP4 range');
-        }
-      }
+      const response = prefix || bridge
+        ? await openingPart(from, end, options)
+        : await range(from, end, options);
+      if (current !== generation) return;
       if (!response.ok || !response.body) throw Error('Missing video data');
       const reader = response.body.getReader();
       let received = from;

@@ -453,7 +453,13 @@ body.project-page-background.project-page-background--broadsense::after {
   function reposition() {
     if (first || signal.aborted) return;
     const time = video.currentTime;
-    if (time >= start && ahead() > 0) return;
+    // A few trailing audio samples can remain buffered without a decodable
+    // video frame. Seek from the preceding keyframe at those range edges.
+    const remaining = ahead();
+    if (time >= start && (remaining >= 0.5 || time + remaining >= plan.duration - 0.05)) {
+      if (!video.paused && remaining < 8) fill();
+      return;
+    }
     let sync = plan.frames[0];
     for (const frame of plan.frames) {
       if (frame[0] > time) break;
@@ -472,14 +478,29 @@ body.project-page-background.project-page-background--broadsense::after {
       buffer = media.addSourceBuffer(plan.type);
       media.duration = plan.duration;
       buffer.addEventListener('error', fallback, { signal });
-      video.addEventListener('seeking', reposition, { signal });
+      // Dragging emits a stream of seeks. Fetch only the final destination
+      // in a burst instead of opening a multi-megabyte range for each pixel.
+      let seek, recover;
+      video.addEventListener('seeking', () => {
+        clearTimeout(seek);
+        clearTimeout(recover);
+        seek = setTimeout(reposition, 60);
+        recover = setTimeout(() => {
+          if (video.seeking && video.readyState < 2) fallback();
+        }, 4500);
+      }, { signal });
+      video.addEventListener('seeked', () => clearTimeout(recover), { signal });
+      signal.addEventListener('abort', () => {
+        clearTimeout(seek);
+        clearTimeout(recover);
+      }, { once: true });
       // Do not keep downloading the rest of a range when a visitor scrolls
       // away. The next read can safely resume at a preceding keyframe.
       let idle;
       video.addEventListener('pause', () => {
         clearTimeout(idle);
         idle = setTimeout(() => {
-          if (!video.paused || !fetching || !next || signal.aborted || media.readyState !== 'open') return;
+          if (!video.paused || video.seeking || !fetching || !next || signal.aborted || media.readyState !== 'open') return;
           generation++;
           request?.abort();
           window.frameElement?.openingBridge?.controller.abort();

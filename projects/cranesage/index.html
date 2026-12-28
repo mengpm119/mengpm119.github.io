@@ -435,10 +435,24 @@ body.project-page-background.project-page-background--broadsense::after {
     const firstPart = from === 0;
     const frame = window.frameElement;
     const path = firstPart ? plan.prefix : plan.bridge;
+    // The parent already races a late prefix with the equivalent MP4 range.
+    // A second race in this frame would open a third transfer on a slow link.
+    if (firstPart && frame?.openingPrefix) {
+      const cached = await frame.openingPrefix;
+      if (options.signal.aborted) throw Error('Superseded opening');
+      if (cached && !cached.bodyUsed && (cached.url === new URL(path, document.baseURI).href ||
+          (cached.url === new URL(plan.url, document.baseURI).href && cached.status === 206 &&
+           cached.headers.get('Content-Range') === 'bytes 0-' + (plan.cut - 1) + '/' + plan.size))) {
+        return cached.clone();
+      }
+    }
     const primary = (async () => {
-      const saved = await (firstPart ? frame?.openingPrefix : frame?.openingBridge?.response);
-      if (saved?.url === new URL(path, document.baseURI).href && !saved.bodyUsed) {
-        return firstPart ? saved.clone() : saved;
+      if (!firstPart && frame?.openingBridge) {
+        const saved = await frame.openingBridge.response;
+        // Cancellation means a byte range won or the viewer closed. A failed
+        // preload can use that same range instead of repeating its request.
+        if (!saved || options.signal.aborted) return null;
+        if (!saved.bodyUsed && saved.url === new URL(path, document.baseURI).href) return saved;
       }
       return fetch(path, options);
     })().catch(() => null);

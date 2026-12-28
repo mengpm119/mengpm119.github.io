@@ -11,6 +11,7 @@
   const pausedByUser = new Set();
   const allVideos = [];
   const scrollAssets = window.PORTFOLIO_SCROLL_ASSETS || { boards: {}, videos: {} };
+  const streaming = Boolean(document.querySelector('meta[name="desktop-images"]'));
   const boardImages = new Set();
   const percent = (value, dimension) => `${value / dimension * 100}%`;
 
@@ -42,7 +43,12 @@
       if (tile?.preview && window !== top) {
         image.dataset.screen = tile.src;
         image.dataset.phone = tile.phone;
+        if (tile.progressive) image.dataset.progressive = '';
         image.loading = 'eager';
+        if (tile.embedded) {
+          image.dataset.embedded = 'true';
+          image.dataset.loaded = tile.src;
+        }
         image.src = tile.preview;
       } else {
         image.src = tile ? tile.src : frame.image;
@@ -68,6 +74,7 @@
       poster.alt = '';
       poster.loading = 'lazy';
       poster.decoding = 'async';
+      if (streaming) poster.fetchPriority = 'low';
       const video = document.createElement('video');
       video.muted = true;
       video.defaultMuted = true;
@@ -176,7 +183,7 @@
 
   function prepare(video) {
     if (video._loading) return video._loading;
-    video.preload = 'auto';
+    video.preload = streaming ? 'metadata' : 'auto';
     video._loading = (async () => {
       if (video.dataset.chunks) {
         // Compatibility fallback if the optional progressive-media manifest is absent.
@@ -204,6 +211,7 @@
       // Use the click's user activation immediately when the stream is already assigned.
       if (!video.src) await prepare(video);
       if (!shouldPlay(video)) return;
+      video.preload = 'auto';
       await video.play();
       if (!shouldPlay(video)) video.pause();
     } catch (error) {
@@ -216,7 +224,26 @@
       video._playPending = false;
     }
   }
+  // Don't open several multi-megabyte streams while the reader is flicking
+  // past them. Resume normal preloading as soon as the movement settles.
+  let previousY = scrollY, previousTime = performance.now(), settleTimer;
+  let passing = false;
+  function onScroll() {
+    const now = performance.now();
+    if (streaming && Math.abs(scrollY - previousY) > 1.1 * Math.min(50, Math.max(8, now - previousTime))) {
+      passing = true;
+      clearTimeout(settleTimer);
+      settleTimer = setTimeout(() => {
+        passing = false;
+        scheduleVisibilityUpdate();
+      }, 120);
+    }
+    previousY = scrollY;
+    previousTime = now;
+    scheduleVisibilityUpdate();
+  }
   function updateVisibility() {
+    const margin = streaming ? Math.min(280, innerWidth * .3) : 1200;
     const measurements = allVideos.map(video => {
       const rect = video.parentElement.getBoundingClientRect();
       const width = Math.max(0, Math.min(rect.right, window.innerWidth) - Math.max(rect.left, 0));
@@ -224,7 +251,7 @@
       // A tall video is measured against the area the viewport can show.
       const availableArea = Math.min(rect.width, window.innerWidth) * Math.min(rect.height, window.innerHeight);
       const visibleRatio = availableArea > 0 ? width * height / availableArea : 0;
-      return { video, visibleRatio, near: rect.bottom >= -1200 && rect.top <= window.innerHeight + 1200 };
+      return { video, visibleRatio, near: rect.bottom >= -margin && rect.top <= window.innerHeight + margin };
     });
     // The portfolio lives in a sandboxed iframe. Explicit viewport distances also
     // prewarm outside its clipped intersection root, where IO margins may be ignored.
@@ -240,10 +267,11 @@
     // Read all geometry first, then update only changed state. Hysteresis prevents
     // play/pause chatter while the viewer hovers around the half-visible boundary.
     for (const { video, visibleRatio, near } of measurements) {
-      if (near && !video._loading) prepare(video).catch(() => {});
+      if (near && !passing && !document.hidden && !video._loading &&
+          (!streaming || !motion.matches)) prepare(video).catch(() => {});
       const wasVisible = visibleVideos.has(video);
       const inView = manualPlayback.has(video) ? visibleRatio > 0 : visibleRatio >= (wasVisible ? 0.35 : 0.5);
-      if (inView && !document.hidden) {
+      if (inView && !document.hidden && (!passing || wasVisible || manualPlayback.has(video))) {
         visibleVideos.add(video);
         if (video.paused) play(video);
       } else {
@@ -251,6 +279,16 @@
         manualPlayback.delete(video);
         if (wasVisible && (motion.matches || blockedVideos.has(video))) video.parentElement.dataset.ready = 'false';
         if (!video.paused) video.pause();
+        if (streaming && !near && video.hasAttribute('src')) {
+          video.preload = 'metadata';
+          // A skipped recording that never displayed a frame shouldn't
+          // monopolize a connection. Never discard an existing playhead.
+          if (!video.dataset.chunks && !video.currentTime && video.readyState < 2 && !pausedByUser.has(video)) {
+            video.removeAttribute('src');
+            video.load();
+            video._loading = null;
+          }
+        }
       }
     }
   }
@@ -264,7 +302,7 @@
     rootMargin: '0px', threshold: Array.from({ length: 21 }, (_, i) => i / 20)
   });
   allVideos.forEach(video => observer.observe(video.parentElement));
-  window.addEventListener('scroll', scheduleVisibilityUpdate, { passive: true });
+  window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', scheduleVisibilityUpdate, { passive: true });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) allVideos.forEach(video => video.pause());

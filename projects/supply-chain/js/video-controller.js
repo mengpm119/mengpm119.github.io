@@ -1,6 +1,7 @@
 (() => {
   'use strict';
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const streaming = Boolean(document.querySelector('meta[name="desktop-images"]'));
   const states = new Map();
   const allowed = state => state.visible && !state.pausedByUser && !document.hidden && (!reducedMotion.matches || state.manual);
 
@@ -174,12 +175,13 @@
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
       const state = states.get(entry.target);
-      if (!reducedMotion.matches && !navigator.connection?.saveData) state.video.preload = 'auto';
+      if ((!streaming || state.visible || state.video.hasAttribute('data-opening')) &&
+          !reducedMotion.matches && !navigator.connection?.saveData) state.video.preload = 'auto';
       load(state);
       reconcile(state);
       loadingObserver.unobserve(entry.target);
     }
-  }, { rootMargin: '600px 0px', threshold: 0 });
+  }, { rootMargin: streaming ? '180px 0px' : '600px 0px', threshold: 0 });
 
   states.forEach(state => {
     visibilityObserver.observe(state.slot);

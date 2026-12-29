@@ -2262,9 +2262,22 @@ button:focus-visible {
   #board-16 .quarter-study { width: min(84%, 440px); margin: 36px auto 0; }
 }
 </style>
-    <style>.cinema {
+    <style>.portfolio { --intro-gap: 16px; }
+.design-boards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--intro-gap);
+  padding-block: var(--intro-gap);
+  min-width: 0;
+}
+.design-boards img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.cinema {
   position: relative;
-  margin-block-end: 16px;
+  margin-block-end: var(--intro-gap);
   aspect-ratio: 4 / 3;
   container-type: inline-size;
   background: #071130 url("/projects/wangcheng/assets/theater/auditorium.png.webp") center / cover no-repeat;
@@ -2493,11 +2506,43 @@ button:focus-visible {
             d="M377 129L427 106L410 161Z M546 258H591V303H546Z"
           />
         </svg>
-        <a class="cover-seal" href="#board-02"
+        <a class="cover-seal" href="#design-boards"
           ><h1>望城区智慧城市<br />运营中心驾驶舱</h1>
           <span>一张图看望城</span><i aria-hidden="true">●　·　●</i></a
         >
         <div class="cover-rule" aria-hidden="true"></div>
+      </section>
+      <section class="design-boards" id="design-boards" aria-label="望城驾驶舱设计说明" data-figma-id="4126:1757">
+        <img
+          src="/projects/wangcheng/assets/design/01-process.webp" data-figma-id="4082:957"
+          width="1920" height="1080" loading="lazy" decoding="async" fetchpriority="low"
+          alt="01 设计流程 · 从业务需求分析、核心任务定义，到架构与交互设计、数据可视化设计、体验验证与迭代"
+        />
+        <img
+          src="/projects/wangcheng/assets/design/02-background.webp" data-figma-id="4082:979"
+          width="1920" height="1080" loading="lazy" decoding="async" fetchpriority="low"
+          alt="02 项目背景 · 望城区智慧城市运营中心以一张图支持区域规划、资源统筹与协同管理"
+        />
+        <img
+          src="/projects/wangcheng/assets/design/03-needs.webp" data-figma-id="4082:1062"
+          width="1920" height="1080" loading="lazy" decoding="async" fetchpriority="low"
+          alt="03 业务挑战与核心需求 · 以全局感知、空间关联、辅助决策和协同处置解决信息分散、定位不便、研判困难与跟进困难"
+        />
+        <img
+          src="/projects/wangcheng/assets/design/04-goals.webp" data-figma-id="4082:1092"
+          width="1920" height="1080" loading="lazy" decoding="async" fetchpriority="low"
+          alt="04 设计目标 · 统览城市运行态势、贯通多层级空间信息、提升综合研判效率、构建协同处置闭环"
+        />
+        <img
+          src="/projects/wangcheng/assets/design/05-architecture.webp" data-figma-id="4119:1622"
+          width="1920" height="2096" loading="lazy" decoding="async" fetchpriority="low"
+          alt="05 信息架构 · 围绕望城驾驶舱展开全域总览、民生研判、基层治理和跨模块访问的业务分层"
+        />
+        <img
+          src="/projects/wangcheng/assets/design/06-standards.webp" data-figma-id="4082:1207"
+          width="1920" height="2096" loading="lazy" decoding="async" fetchpriority="low"
+          alt="06 设计规范 · 1920 × 720 的大屏布局为地图保留操作空间，配合字重和色彩区分信息层级"
+        />
       </section>
       <section
         class="board scene opening"

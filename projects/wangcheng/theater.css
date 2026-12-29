@@ -1,6 +1,19 @@
+.portfolio { --intro-gap: 16px; }
+.design-boards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--intro-gap);
+  padding-block: var(--intro-gap);
+  min-width: 0;
+}
+.design-boards img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
 .cinema {
   position: relative;
-  margin-block-end: 16px;
+  margin-block-end: var(--intro-gap);
   aspect-ratio: 4 / 3;
   container-type: inline-size;
   background: #071130 url("assets/theater/auditorium.png.webp") center / cover no-repeat;
